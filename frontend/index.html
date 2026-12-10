@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPK Pemilihan Provider Internet Rumah — AHP + SAW</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-btn.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+    }
+    .tab-btn:not(.active) {
+      color: #475569;
+    }
+    .tab-btn:not(.active):hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .mono-num { font-variant-numeric: tabular-nums; }
+    .table-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f8fafc; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md"></div>
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-1">
+            <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30">Topik 12 · MADM</span>
+            <span>AHP + SAW · Siregar &amp; Wulandari (2021)</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+            Sistem Pendukung Keputusan Pemilihan Provider Internet Rumah
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Pembobotan Kriteria <strong>Analytical Hierarchy Process (AHP)</strong> &amp; Perankingan <strong>Simple Additive Weighting (SAW)</strong>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div id="headerAltBadge" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Memuat data...</span>
+          </div>
+          <div id="headerCrBadge" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span>CR AHP: -</span>
+          </div>
+          <button id="btnRefreshAll" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold transition cursor-pointer">
+            Muat Ulang
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Warning Banner (muncul jika alternatif < 45) -->
+  <div id="globalWarningBanner" class="hidden bg-amber-50 border-b border-amber-300 text-amber-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 text-sm">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-amber-700">PERINGATAN:</span>
+        <span id="globalWarningText"></span>
+      </div>
+      <button id="btnWarningReset" type="button" class="shrink-0 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">
+        Reset 50 Data Default
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation 5 Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" role="tablist">
+        <button id="tab-dashboard" data-tab="dashboard" type="button" class="tab-btn active shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          1. Dashboard &amp; Rekomendasi
+        </button>
+        <button id="tab-data" data-tab="data" type="button" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          2. Data Alternatif
+        </button>
+        <button id="tab-ahp" data-tab="ahp" type="button" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          3. Kriteria &amp; Bobot AHP
+        </button>
+        <button id="tab-audit" data-tab="audit" type="button" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          4. Audit Perhitungan Manual
+        </button>
+        <button id="tab-analysis" data-tab="analysis" type="button" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          5. Simulasi Decision Analysis
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: DASHBOARD & HASIL REKOMENDASI                                -->
+    <!-- =================================================================== -->
+    <section id="panel-dashboard" class="tab-panel space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Paket Alternatif</p>
+          <p id="kpiTotalAlt" class="text-2xl font-extrabold text-slate-900 mt-1 mono-num">-</p>
+          <p id="kpiProvidersInfo" class="text-xs text-slate-500 mt-1">Minimal 45 data (spesifikasi tugas)</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Consistency Ratio (AHP)</p>
+          <p id="kpiCrVal" class="text-2xl font-extrabold text-emerald-600 mt-1 mono-num">-</p>
+          <p id="kpiCrStatus" class="text-xs text-slate-500 mt-1">Batas toleransi CR &le; 0,10</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rekomendasi Terbaik (#1)</p>
+          <p id="kpiTop1Name" class="text-lg font-extrabold text-indigo-700 mt-1 truncate">-</p>
+          <p id="kpiTop1Score" class="text-xs text-slate-500 mt-1 mono-num">Skor Preferensi Vi: -</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selisih Skor #1 vs #2</p>
+          <p id="kpiGapTop2" class="text-2xl font-extrabold text-slate-900 mt-1 mono-num">-</p>
+          <p id="kpiRunnerUpName" class="text-xs text-slate-500 mt-1 truncate">Runner-Up: -</p>
+        </div>
+      </div>
+
+      <!-- Podium Top 3 -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-900">Top 3 Rekomendasi Provider Internet Rumah</h2>
+          <span class="text-xs text-slate-500">Berdasarkan bobot AHP aktif &amp; perankingan SAW</span>
+        </div>
+        <div id="podiumGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Grafik Skor Preferensi Top 10 ISP (SAW)</h3>
+              <p class="text-xs text-slate-500">Perbandingan nilai preferensi akhir V<sub>i</sub> (semakin tinggi semakin direkomendasikan)</p>
+            </div>
+          </div>
+          <div class="h-80 relative">
+            <canvas id="chartTop10"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Radar Chart Perbandingan Profil Kriteria (r<sub>ij</sub>)</h3>
+            <p class="text-xs text-slate-500">Bandingkan performa ternormalisasi (skala 0–1) antara Top 2 atau dua paket pilihan</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <select id="radarSelectA" class="text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <select id="radarSelectB" class="text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div class="h-72 relative flex-1">
+            <canvas id="chartRadar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Ranking Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Tabel Perankingan Lengkap SAW</h3>
+            <p id="dashTableCount" class="text-xs text-slate-500 mt-0.5">Menampilkan 50 alternatif paket provider internet</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="dashSearch" type="text" placeholder="Cari kode atau nama paket..." class="text-xs rounded-xl border border-slate-300 px-3 py-2 w-56 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="dashProviderFilter" class="text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Semua Provider</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto table-scroll max-h-[540px]">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-600 font-semibold sticky top-0 z-10">
+              <tr>
+                <th class="px-4 py-3 text-center">Rank</th>
+                <th class="px-3 py-3">Kode</th>
+                <th class="px-4 py-3">Nama Paket Alternatif</th>
+                <th class="px-3 py-3">Provider</th>
+                <th class="px-3 py-3 text-right">C1 Harga/Bln</th>
+                <th class="px-3 py-3 text-right">C2 Area</th>
+                <th class="px-3 py-3 text-right">C3 Kecepatan</th>
+                <th class="px-3 py-3 text-right">C4 TV Kabel</th>
+                <th class="px-3 py-3 text-right">C5 Registrasi</th>
+                <th class="px-4 py-3 text-right">Skor V<sub>i</sub></th>
+              </tr>
+            </thead>
+            <tbody id="dashRankingBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: DATA ALTERNATIF (SUBSISTEM MANAJEMEN DATA)                   -->
+    <!-- =================================================================== -->
+    <section id="panel-data" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Subsistem Manajemen Data — Paket Provider Internet Rumah</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Penyimpanan persisten SQLite (<code>data/spk_isp.db</code>) dengan seeding otomatis dari <code>data/isp_alternatives.csv</code>. Minimal <strong>45 alternatif</strong> disyaratkan.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnOpenAddModal" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
+              + Tambah Alternatif
+            </button>
+            <input id="inputImportCsv" type="file" accept=".csv,text/csv" class="hidden" />
+            <button id="btnTriggerImportCsv" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer">
+              Import CSV
+            </button>
+            <button id="btnExportCsv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">
+              Export CSV
+            </button>
+            <button id="btnResetData" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold transition cursor-pointer">
+              Reset 50 Data Default
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="dataSearch" type="text" placeholder="Cari kode, nama paket, atau provider..." class="text-xs rounded-xl border border-slate-300 px-3 py-2 w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="dataProviderFilter" class="text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Semua Provider</option>
+            </select>
+          </div>
+          <p id="dataCountLabel" class="text-xs font-semibold text-slate-600">Total: 50 data alternatif</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto table-scroll max-h-[600px]">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-600 font-semibold sticky top-0 z-10">
+              <tr>
+                <th class="px-4 py-3">Kode</th>
+                <th class="px-4 py-3">Nama Alternatif</th>
+                <th class="px-3 py-3">Provider</th>
+                <th class="px-3 py-3 text-right">C1 Harga/Bln (Cost)</th>
+                <th class="px-3 py-3 text-right">C2 Area (Benefit)</th>
+                <th class="px-3 py-3 text-right">C3 Kecepatan (Benefit)</th>
+                <th class="px-3 py-3 text-right">C4 TV Kabel (Benefit)</th>
+                <th class="px-3 py-3 text-right">C5 Registrasi (Cost)</th>
+                <th class="px-4 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dataAlternativesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: KRITERIA & BOBOT AHP (SUBSISTEM MANAJEMEN MODEL)             -->
+    <!-- =================================================================== -->
+    <section id="panel-ahp" class="tab-panel hidden space-y-6">
+      <!-- Referensi & 5 Kriteria -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Kriteria Penilaian &amp; Pembobotan AHP</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Referensi Ilmiah: <strong>Siregar &amp; Wulandari (2021)</strong>, <em>"Penentuan Provider Internet Tepat di Lingkungan Pemukiman Padat Penduduk Menggunakan Analytical Hierarchy Process"</em>, Jurnal Ilmu Komputer dan Informatika, Vol. 2 No. 2, hal. 177–186.
+            </p>
+          </div>
+          <button id="btnResetAhp" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold transition cursor-pointer">
+            Reset Default Siregar &amp; Wulandari (2021)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-600 font-semibold">
+              <tr>
+                <th class="px-4 py-2.5">Kode</th>
+                <th class="px-4 py-2.5">Nama Kriteria</th>
+                <th class="px-4 py-2.5 text-center">Kategori</th>
+                <th class="px-4 py-2.5">Satuan / Skala</th>
+                <th class="px-4 py-2.5 text-right">Bobot Prioritas (w)</th>
+                <th class="px-4 py-2.5 text-right">Persentase</th>
+              </tr>
+            </thead>
+            <tbody id="ahpCriteriaTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pairwise Matrix Editor + Consistency Card + Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Matrix 5x5 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Matriks Perbandingan Berpasangan 5&times;5 (Skala Saaty 1–9)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Ubah sel berwarna biru (segitiga atas, baris dibanding kolom). Sel segitiga bawah otomatis terisi nilai resiprokal <code>1 / a_ij</code>.
+            </p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table id="ahpMatrixTable" class="min-w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-bold">
+                  <th class="p-2.5 border border-slate-200 text-left">Kriteria</th>
+                  <th class="p-2.5 border border-slate-200 text-center">C1<br><span class="font-normal text-[10px]">Harga</span></th>
+                  <th class="p-2.5 border border-slate-200 text-center">C2<br><span class="font-normal text-[10px]">Area</span></th>
+                  <th class="p-2.5 border border-slate-200 text-center">C3<br><span class="font-normal text-[10px]">Kecepatan</span></th>
+                  <th class="p-2.5 border border-slate-200 text-center">C4<br><span class="font-normal text-[10px]">TV Kabel</span></th>
+                  <th class="p-2.5 border border-slate-200 text-center">C5<br><span class="font-normal text-[10px]">Registrasi</span></th>
+                </tr>
+              </thead>
+              <tbody id="ahpMatrixBody"></tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button id="btnPreviewAhp" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer">
+              Hitung &amp; Uji Konsistensi
+            </button>
+            <button id="btnSaveAhp" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer">
+              Simpan Bobot AHP
+            </button>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600">
+            <strong class="text-slate-800">Panduan Skala Saaty:</strong>
+            <code>1</code> Sama penting &bull; <code>3</code> Sedikit lebih penting &bull; <code>5</code> Lebih penting &bull; <code>7</code> Sangat lebih penting &bull; <code>9</code> Mutlak lebih penting &bull; <code>2, 4, 6, 8</code> Nilai antara (atau desimal hasil rata-rata geometrik responden seperti Tabel 2 Siregar &amp; Wulandari, 2021).
+          </div>
+        </div>
+
+        <!-- Status Konsistensi + Chart Bobot -->
+        <div class="lg:col-span-5 space-y-5">
+          <div id="ahpStatusCard" class="rounded-2xl p-5 border shadow-xs bg-emerald-50 border-emerald-200">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Hasil Uji Konsistensi AHP</h3>
+              <span id="ahpStatusPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white">KONSISTEN</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-white/80 rounded-xl p-3 border border-slate-200/80">
+                <p class="text-slate-500">&lambda;<sub>maks</sub></p>
+                <p id="ahpLambdaVal" class="text-lg font-extrabold text-slate-900 mono-num">-</p>
+              </div>
+              <div class="bg-white/80 rounded-xl p-3 border border-slate-200/80">
+                <p class="text-slate-500">Consistency Index (CI)</p>
+                <p id="ahpCiVal" class="text-lg font-extrabold text-slate-900 mono-num">-</p>
+              </div>
+              <div class="bg-white/80 rounded-xl p-3 border border-slate-200/80">
+                <p class="text-slate-500">Random Index (RI, n=5)</p>
+                <p id="ahpRiVal" class="text-lg font-extrabold text-slate-900 mono-num">1.12</p>
+              </div>
+              <div class="bg-white/80 rounded-xl p-3 border border-slate-200/80">
+                <p class="text-slate-500">Consistency Ratio (CR)</p>
+                <p id="ahpCrVal" class="text-lg font-extrabold text-emerald-700 mono-num">-</p>
+              </div>
+            </div>
+            <p id="ahpStatusMessage" class="text-xs mt-3 leading-relaxed text-slate-700">-</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Visualisasi Bobot Prioritas Kriteria (w)</h3>
+            <p class="text-xs text-slate-500 mb-3">Distribusi bobot prioritas AHP (&Sigma;w<sub>j</sub> = 1,0000)</p>
+            <div class="h-60 relative">
+              <canvas id="chartAhpWeights"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: AUDIT PERHITUNGAN MANUAL                                     -->
+    <!-- =================================================================== -->
+    <section id="panel-audit" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+        <h2 class="text-base font-bold text-slate-900">Audit Trail &amp; Transparansi Perhitungan Manual (AHP + SAW)</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Seluruh angka di bawah ini dihitung secara real-time oleh engine matematis dan dijamin <strong>100% konsisten hingga 4 angka di belakang koma</strong> dengan perhitungan manual spreadsheet &amp; <code>data/audit_hasil_manual.md</code>.
+        </p>
+      </div>
+
+      <!-- Step 1 & 2: AHP Pairwise + Normalisasi -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Langkah 1 — Matriks Pairwise AHP (A) &amp; Jumlah Kolom</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-right">
+              <thead class="bg-slate-100 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-3 py-2 text-left">Kriteria</th>
+                  <th class="px-3 py-2">C1</th>
+                  <th class="px-3 py-2">C2</th>
+                  <th class="px-3 py-2">C3</th>
+                  <th class="px-3 py-2">C4</th>
+                  <th class="px-3 py-2">C5</th>
+                </tr>
+              </thead>
+              <tbody id="auditPairwiseBody" class="divide-y divide-slate-100 mono-num"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Langkah 2 — Matriks Normalisasi AHP &amp; Bobot Prioritas (w)</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-right">
+              <thead class="bg-slate-100 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-2.5 py-2 text-left">Kriteria</th>
+                  <th class="px-2.5 py-2">C1</th>
+                  <th class="px-2.5 py-2">C2</th>
+                  <th class="px-2.5 py-2">C3</th>
+                  <th class="px-2.5 py-2">C4</th>
+                  <th class="px-2.5 py-2">C5</th>
+                  <th class="px-2.5 py-2 text-indigo-700">Bobot w</th>
+                </tr>
+              </thead>
+              <tbody id="auditNormAhpBody" class="divide-y divide-slate-100 mono-num"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Uji Konsistensi AHP -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Langkah 3 — Uji Konsistensi AHP (Weighted Sum, Consistency Vector, &lambda;<sub>maks</sub>, CI, CR)</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 overflow-x-auto">
+            <table class="min-w-full text-xs text-right">
+              <thead class="bg-slate-100 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-3 py-2 text-left">Kriteria</th>
+                  <th class="px-3 py-2">Bobot (w<sub>i</sub>)</th>
+                  <th class="px-3 py-2">Weighted Sum (WS = A &times; W)</th>
+                  <th class="px-3 py-2">Consistency Vector (CV = WS / w)</th>
+                </tr>
+              </thead>
+              <tbody id="auditConsistencyBody" class="divide-y divide-slate-100 mono-num"></tbody>
+            </table>
+          </div>
+          <div id="auditConsistencySummary" class="lg:col-span-4 rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs space-y-2 mono-num"></div>
+        </div>
+      </div>
+
+      <!-- Step 4: Extreme Values & Contoh Manual Top 3 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Langkah 4 — Acuan Nilai Ekstrem SAW (min Cost / max Benefit)</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-3 py-2">Kode</th>
+                  <th class="px-3 py-2">Kriteria</th>
+                  <th class="px-3 py-2 text-center">Kategori</th>
+                  <th class="px-3 py-2 text-right">Min</th>
+                  <th class="px-3 py-2 text-right">Max</th>
+                  <th class="px-3 py-2 text-right">Acuan</th>
+                </tr>
+              </thead>
+              <tbody id="auditExtremeBody" class="divide-y divide-slate-100 mono-num"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Langkah 5 — Contoh Substitusi Rumus Manual V<sub>i</sub> (Top 3)</h3>
+          <div id="auditTop3Formulas" class="space-y-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Step 6: Full Matrix X, Matrix R & Weighted Vi -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Langkah 6 — Matriks Keputusan (X), Matriks Ternormalisasi (R) &amp; Nilai Preferensi (V<sub>i</sub>)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Menampilkan nilai asli X<sub>ij</sub>, hasil normalisasi r<sub>ij</sub>, dan perkalian bobot w<sub>j</sub>&middot;r<sub>ij</sub> seluruh alternatif</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="auditSearch" type="text" placeholder="Filter kode / nama paket..." class="text-xs rounded-xl border border-slate-300 px-3 py-2 w-56 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="auditModeSelect" class="text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="R">Tampilan Matriks R (Ternormalisasi) + Vi</option>
+              <option value="X">Tampilan Matriks X (Data Asli) + Vi</option>
+              <option value="W">Tampilan Perkalian Bobot (wj &times; rij) + Vi</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto table-scroll max-h-[540px]">
+          <table class="min-w-full text-xs text-right">
+            <thead id="auditMatrixHead" class="bg-slate-100 text-slate-600 font-semibold sticky top-0 z-10"></thead>
+            <tbody id="auditMatrixBody" class="divide-y divide-slate-100 mono-num"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: SIMULASI DECISION ANALYSIS                                   -->
+    <!-- =================================================================== -->
+    <section id="panel-analysis" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+        <h2 class="text-base font-bold text-slate-900">Evaluasi &amp; Analisis Keputusan (Decision Analysis)</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Implementasi teknik evaluasi keputusan sesuai materi perkuliahan: <strong>What-If Analysis</strong>, <strong>Sensitivity &amp; Scenario Analysis</strong> (dengan <em>Spearman's Rho</em> &amp; deteksi <em>Rank Reversal</em>), dan <strong>Goal Seeking</strong>.
+        </p>
+      </div>
+
+      <!-- 5A. WHAT-IF ANALYSIS -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">1. What-If Analysis (Analisis "Bagaimana Jika")</h3>
+            <p class="text-xs text-slate-500">Uji dampak perubahan harga bulanan, kecepatan, area, TV kabel, atau biaya registrasi suatu paket terhadap peringkat SAW.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 space-y-3 bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div>
+              <label for="whatIfTarget" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Paket Alternatif Target</label>
+              <select id="whatIfTarget" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="whatIfC1" class="block text-[11px] font-semibold text-slate-600 mb-1">C1 Harga Bulanan (Rp)</label>
+                <input id="whatIfC1" type="number" min="1" step="1000" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-white mono-num" />
+              </div>
+              <div>
+                <label for="whatIfC2" class="block text-[11px] font-semibold text-slate-600 mb-1">C2 Area (1–100)</label>
+                <input id="whatIfC2" type="number" min="1" max="100" step="1" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-white mono-num" />
+              </div>
+              <div>
+                <label for="whatIfC3" class="block text-[11px] font-semibold text-slate-600 mb-1">C3 Kecepatan (Mbps)</label>
+                <input id="whatIfC3" type="number" min="1" step="5" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-white mono-num" />
+              </div>
+              <div>
+                <label for="whatIfC4" class="block text-[11px] font-semibold text-slate-600 mb-1">C4 TV Kabel (1–100)</label>
+                <input id="whatIfC4" type="number" min="1" max="100" step="1" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-white mono-num" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="whatIfC5" class="block text-[11px] font-semibold text-slate-600 mb-1">C5 Biaya Registrasi (Rp)</label>
+                <input id="whatIfC5" type="number" min="1" step="5000" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-white mono-num" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button id="btnRunWhatIf" type="button" class="flex-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
+                Jalankan Simulasi What-If
+              </button>
+              <button id="btnResetWhatIfFields" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                Reset Nilai
+              </button>
+            </div>
+          </div>
+
+          <div id="whatIfResultBox" class="lg:col-span-7 rounded-xl border border-slate-200 p-4 flex flex-col justify-center">
+            <p class="text-xs text-slate-500 text-center">Pilih paket dan ubah parameter kriteria di sebelah kiri, lalu klik <strong>Jalankan Simulasi What-If</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5B. SENSITIVITY & SCENARIO ANALYSIS -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">2. Sensitivity &amp; Scenario Analysis (Preset Profil &amp; Slider Bobot Dinamis)</h3>
+          <p class="text-xs text-slate-500">Uji ketangguhan (robustness) keputusan saat preferensi bobot kriteria berubah dan amati terjadinya <em>Rank Reversal</em>.</p>
+        </div>
+
+        <!-- 4 Preset Scenario Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="scenarioPresetButtons">
+          <button data-scenario="baseline" type="button" class="scenario-btn text-left p-3.5 rounded-xl border-2 border-indigo-500 bg-indigo-50 hover:bg-indigo-100/70 transition cursor-pointer">
+            <p class="text-xs font-bold text-indigo-900">Mode Baseline Jurnal</p>
+            <p class="text-[11px] text-slate-600 mt-1">Bobot AHP Siregar &amp; Wulandari (2021)</p>
+          </button>
+          <button data-scenario="hemat_biaya" type="button" class="scenario-btn text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50 transition cursor-pointer">
+            <p class="text-xs font-bold text-slate-900">Mode Hemat Biaya / Mahasiswa</p>
+            <p class="text-[11px] text-slate-600 mt-1">Fokus C1 Harga (52%) &amp; C5 Registrasi (18%)</p>
+          </button>
+          <button data-scenario="wfh_gaming" type="button" class="scenario-btn text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50 transition cursor-pointer">
+            <p class="text-xs font-bold text-slate-900">Mode Kecepatan Tinggi / WFH</p>
+            <p class="text-[11px] text-slate-600 mt-1">Fokus C3 Kecepatan (48%) &amp; C2 Area (22%)</p>
+          </button>
+          <button data-scenario="hiburan_keluarga" type="button" class="scenario-btn text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50 transition cursor-pointer">
+            <p class="text-xs font-bold text-slate-900">Mode Jangkauan Luas &amp; TV Keluarga</p>
+            <p class="text-[11px] text-slate-600 mt-1">Fokus C4 TV Kabel (30%) &amp; C2 Area (25%)</p>
+          </button>
+        </div>
+
+        <!-- Sliders + Output -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">Slider Bobot Dinamis</span>
+              <span id="sliderTotalBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 mono-num">Total: 100.0%</span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between mb-0.5"><label for="sliderC1" class="font-medium">C1 Harga Bulanan (Cost)</label><span id="sliderC1Val" class="font-bold mono-num">33.4%</span></div>
+                <input id="sliderC1" type="range" min="0" max="100" step="0.5" value="33.4" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><label for="sliderC2" class="font-medium">C2 Area yang Didukung (Benefit)</label><span id="sliderC2Val" class="font-bold mono-num">29.7%</span></div>
+                <input id="sliderC2" type="range" min="0" max="100" step="0.5" value="29.7" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><label for="sliderC3" class="font-medium">C3 Kecepatan Internet (Benefit)</label><span id="sliderC3Val" class="font-bold mono-num">21.6%</span></div>
+                <input id="sliderC3" type="range" min="0" max="100" step="0.5" value="21.6" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><label for="sliderC4" class="font-medium">C4 Ketersediaan TV Kabel (Benefit)</label><span id="sliderC4Val" class="font-bold mono-num">7.2%</span></div>
+                <input id="sliderC4" type="range" min="0" max="100" step="0.5" value="7.2" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><label for="sliderC5" class="font-medium">C5 Biaya Registrasi (Cost)</label><span id="sliderC5Val" class="font-bold mono-num">8.1%</span></div>
+                <input id="sliderC5" type="range" min="0" max="100" step="0.5" value="8.1" class="w-full accent-indigo-600" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+              <button id="btnNormalizeSliders" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+                Normalisasi 100%
+              </button>
+              <button id="btnRunCustomSensitivity" type="button" class="flex-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                Uji Bobot Custom
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div id="sensitivityMetaBox" class="rounded-xl p-4 border border-slate-200 bg-slate-50 text-xs space-y-2"></div>
+            <div class="bg-white rounded-xl p-4 border border-slate-200">
+              <h4 class="text-xs font-bold text-slate-800 mb-2">Perbandingan Skor Top 10: Baseline vs Skenario</h4>
+              <div class="h-64 relative">
+                <canvas id="chartSensitivity"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan 4 Skenario -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-800 mb-2">Ringkasan Perbandingan Seluruh Skenario Preset</h4>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-3 py-2.5">Skenario</th>
+                  <th class="px-3 py-2.5">Bobot (C1, C2, C3, C4, C5)</th>
+                  <th class="px-3 py-2.5">Rekomendasi #1</th>
+                  <th class="px-3 py-2.5 text-right">Skor V<sub>1</sub></th>
+                  <th class="px-3 py-2.5 text-center">Rank Reversal</th>
+                  <th class="px-3 py-2.5 text-right">Spearman &rho;</th>
+                  <th class="px-3 py-2.5">Konsistensi</th>
+                </tr>
+              </thead>
+              <tbody id="scenariosSummaryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5C. GOAL SEEKING -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">3. Goal Seeking Calculator (Pencarian Target Input)</h3>
+          <p class="text-xs text-slate-500">Hitung nilai minimal kriteria (misal penurunan harga bulanan atau peningkatan kecepatan) agar alternatif runner-up dapat menyalip peringkat #1 tanpa mengubah bobot AHP.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div>
+              <label for="goalTarget" class="block text-xs font-semibold text-slate-700 mb-1">Alternatif Target (Yang Ingin Menyalip)</label>
+              <select id="goalTarget" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white"></select>
+            </div>
+            <div>
+              <label for="goalRival" class="block text-xs font-semibold text-slate-700 mb-1">Alternatif Rival (Yang Ingin Disalip)</label>
+              <select id="goalRival" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white"></select>
+            </div>
+            <div>
+              <label for="goalCriterion" class="block text-xs font-semibold text-slate-700 mb-1">Kriteria yang Diubah</label>
+              <select id="goalCriterion" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white">
+                <option value="c1_harga_bulanan">C1 — Harga Bulanan (Cost, Rp)</option>
+                <option value="c2_area">C2 — Area yang Didukung (Benefit, 1–100)</option>
+                <option value="c3_kecepatan">C3 — Kecepatan Internet (Benefit, Mbps)</option>
+                <option value="c4_tv_kabel">C4 — Ketersediaan TV Kabel (Benefit, 1–100)</option>
+                <option value="c5_biaya_registrasi">C5 — Biaya Registrasi (Cost, Rp)</option>
+              </select>
+            </div>
+            <button id="btnRunGoalSeeking" type="button" class="w-full px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
+              Hitung Target Goal Seeking
+            </button>
+          </div>
+
+          <div id="goalResultBox" class="lg:col-span-7 rounded-xl border border-slate-200 p-4 flex flex-col justify-center">
+            <p class="text-xs text-slate-500 text-center">Pilih alternatif target, rival, dan kriteria lalu klik <strong>Hitung Target Goal Seeking</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>SPK Pemilihan Provider Internet Rumah (Topik 12) &mdash; Metode AHP + SAW</span>
+      <span>Acuan Kriteria &amp; Matriks AHP: Siregar &amp; Wulandari (2021), JIKI Vol. 2 No. 2</span>
+    </div>
+  </footer>
+
+  <!-- Modal Tambah / Edit Alternatif -->
+  <div id="altModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="altModalTitle" class="text-sm font-bold text-slate-900">Tambah Alternatif Paket ISP</h3>
+        <button id="btnCloseAltModal" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="altForm" class="p-5 space-y-3.5 text-xs">
+        <input id="altFormMode" type="hidden" value="create" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formKode" class="block font-semibold text-slate-700 mb-1">Kode Alternatif *</label>
+            <input id="formKode" type="text" required placeholder="Contoh: A51" class="w-full rounded-xl border border-slate-300 px-3 py-2 uppercase" />
+          </div>
+          <div>
+            <label for="formProvider" class="block font-semibold text-slate-700 mb-1">Provider *</label>
+            <input id="formProvider" type="text" required placeholder="Contoh: Biznet" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label for="formNama" class="block font-semibold text-slate-700 mb-1">Nama Paket Alternatif *</label>
+          <input id="formNama" type="text" required placeholder="Contoh: Biznet Home Internet 200 Mbps" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formC1" class="block font-semibold text-slate-700 mb-1">C1 Harga Bulanan (Rp) *</label>
+            <input id="formC1" type="number" required min="1" step="1000" placeholder="350000" class="w-full rounded-xl border border-slate-300 px-3 py-2 mono-num" />
+          </div>
+          <div>
+            <label for="formC2" class="block font-semibold text-slate-700 mb-1">C2 Area Didukung (1–100) *</label>
+            <input id="formC2" type="number" required min="1" max="100" step="1" placeholder="85" class="w-full rounded-xl border border-slate-300 px-3 py-2 mono-num" />
+          </div>
+          <div>
+            <label for="formC3" class="block font-semibold text-slate-700 mb-1">C3 Kecepatan (Mbps) *</label>
+            <input id="formC3" type="number" required min="1" step="1" placeholder="100" class="w-full rounded-xl border border-slate-300 px-3 py-2 mono-num" />
+          </div>
+          <div>
+            <label for="formC4" class="block font-semibold text-slate-700 mb-1">C4 TV Kabel (1–100) *</label>
+            <input id="formC4" type="number" required min="1" max="100" step="1" placeholder="80" class="w-full rounded-xl border border-slate-300 px-3 py-2 mono-num" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="formC5" class="block font-semibold text-slate-700 mb-1">C5 Biaya Registrasi (Rp, wajib &gt; 0) *</label>
+            <input id="formC5" type="number" required min="1" step="5000" placeholder="150000" class="w-full rounded-xl border border-slate-300 px-3 py-2 mono-num" />
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button id="btnCancelAltModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
+            Simpan Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (VANILLA ES6+)                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    const STATE = {
+      activeTab: 'dashboard',
+      sawData: null,        // full response from /api/saw
+      ahpPreview: null,     // preview/active AHP calculation
+      scenariosAll: null,   // response from /api/analysis/scenarios
+      lastSensitivity: null,
+      charts: {
+        top10: null,
+        radar: null,
+        ahpWeights: null,
+        sensitivity: null,
+      },
+    };
+
+    const CRITERIA_META = [
+      { code: 'C1', field: 'c1_harga_bulanan', short: 'Harga Bulanan', cat: 'Cost' },
+      { code: 'C2', field: 'c2_area', short: 'Area Didukung', cat: 'Benefit' },
+      { code: 'C3', field: 'c3_kecepatan', short: 'Kecepatan', cat: 'Benefit' },
+      { code: 'C4', field: 'c4_tv_kabel', short: 'TV Kabel', cat: 'Benefit' },
+      { code: 'C5', field: 'c5_biaya_registrasi', short: 'Biaya Registrasi', cat: 'Cost' },
+    ];
+
+    // --------------------------- UTILITIES ---------------------------
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtRp(val) {
+      return 'Rp ' + Math.round(Number(val)).toLocaleString('id-ID');
+    }
+
+    function fmtNum(val, digits = 4) {
+      return Number(val).toFixed(digits);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-indigo-600 text-white',
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="opacity-80 hover:opacity-100 font-bold">&times;</button>`;
+      el.querySelector('button').addEventListener('click', () => el.remove());
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const resp = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options,
+      });
+      const contentType = resp.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await resp.json() : await resp.text();
+      if (!resp.ok) {
+        const msg = (data && (data.detail || data.message)) || `HTTP Error ${resp.status}`;
+        const err = new Error(msg);
+        err.data = data;
+        err.status = resp.status;
+        throw err;
+      }
+      return data;
+    }
+
+    // --------------------------- TAB SWITCHING ---------------------------
+    function switchTab(tabName) {
+      STATE.activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+
+      // Re-render charts in newly visible tabs to ensure proper sizing
+      if (tabName === 'dashboard' && STATE.sawData) {
+        renderTop10Chart();
+        renderRadarChart();
+      } else if (tabName === 'ahp' && STATE.ahpPreview) {
+        renderAhpWeightsChart(STATE.ahpPreview);
+      } else if (tabName === 'analysis') {
+        if (!STATE.scenariosAll) loadAllScenarios();
+        if (STATE.lastSensitivity) renderSensitivityChart(STATE.lastSensitivity);
+      }
+    }
+
+    // --------------------------- CORE DATA LOAD ---------------------------
+    async function loadAllData() {
+      try {
+        const data = await apiFetch('/api/saw');
+        STATE.sawData = data;
+        STATE.ahpPreview = data.ahp;
+
+        updateHeaderAndWarning(data);
+        populateProviderFilters(data.providers);
+        renderDashboard();
+        renderAlternativesTable();
+        renderAhpTab(data.ahp);
+        renderAuditTab();
+        populateAnalysisSelectors();
+        await loadAllScenarios();
+      } catch (err) {
+        showToast(`Gagal memuat data sistem: ${err.message}`, 'error');
+      }
+    }
+
+    function updateHeaderAndWarning(data) {
+      const total = data.total_alternatives;
+      const cr = data.ahp.cr;
+      const ok = data.ahp.is_consistent;
+
+      const altBadge = document.getElementById('headerAltBadge');
+      altBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${total >= 45 ? 'bg-emerald-400' : 'bg-amber-400'}"></span><span>${total} Paket ISP</span>`;
+
+      const crBadge = document.getElementById('headerCrBadge');
+      crBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-400'}"></span><span>CR: ${fmtNum(cr, 4)} (${data.ahp.status})</span>`;
+
+      const banner = document.getElementById('globalWarningBanner');
+      if (data.warning_below_min) {
+        document.getElementById('globalWarningText').textContent = data.warning_below_min;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function populateProviderFilters(providers) {
+      ['dashProviderFilter', 'dataProviderFilter'].forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value || 'all';
+        sel.innerHTML = '<option value="all">Semua Provider (' + providers.length + ')</option>';
+        providers.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          sel.appendChild(opt);
+        });
+        sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'all';
+      });
+    }
+
+    // --------------------------- TAB 1: DASHBOARD ---------------------------
+    function renderDashboard() {
+      const { ahp, saw, providers, total_alternatives } = STATE.sawData;
+      const top1 = saw.summary.top_alternative;
+      const top2 = saw.summary.runner_up;
+
+      document.getElementById('kpiTotalAlt').textContent = `${total_alternatives} Paket`;
+      document.getElementById('kpiProvidersInfo').textContent = `${providers.length} provider internet rumah`;
+
+      const kpiCr = document.getElementById('kpiCrVal');
+      kpiCr.textContent = fmtNum(ahp.cr, 4);
+      kpiCr.className = `text-2xl font-extrabold mt-1 mono-num ${ahp.is_consistent ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpiCrStatus').textContent = `${ahp.status} (batas <= 0,10)`;
+
+      document.getElementById('kpiTop1Name').textContent = `${top1.kode} · ${top1.nama_alternatif}`;
+      document.getElementById('kpiTop1Score').textContent = `Skor Preferensi Vi: ${fmtNum(top1.preference_score, 4)}`;
+
+      document.getElementById('kpiGapTop2').textContent = fmtNum(saw.summary.score_gap_top2, 4);
+      document.getElementById('kpiRunnerUpName').textContent = top2
+        ? `Runner-Up: ${top2.kode} · ${top2.nama_alternatif} (${fmtNum(top2.preference_score, 4)})`
+        : '-';
+
+      // Podium Top 3
+      const styles = [
+        { badge: 'bg-amber-400 text-amber-950', ring: 'border-amber-300 bg-gradient-to-br from-amber-50/70 to-white', label: 'PERINGKAT #1 · TERBAIK' },
+        { badge: 'bg-slate-300 text-slate-900', ring: 'border-slate-300 bg-white', label: 'PERINGKAT #2 · RUNNER-UP' },
+        { badge: 'bg-orange-200 text-orange-950', ring: 'border-orange-200 bg-white', label: 'PERINGKAT #3' },
+      ];
+      const podium = document.getElementById('podiumGrid');
+      podium.innerHTML = saw.rankings.slice(0, 3).map((item, idx) => {
+        const st = styles[idx];
+        return `
+          <div class="rounded-2xl p-5 border ${st.ring} shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${st.badge}">${st.label}</span>
+                <span class="text-xs font-bold text-slate-400">${escapeHtml(item.kode)}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(item.nama_alternatif)}</h3>
+              <p class="text-xs font-semibold text-indigo-600">${escapeHtml(item.provider)}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50/80 rounded-xl p-3 border border-slate-100">
+              <div><span class="text-slate-500">C1 Harga:</span> <strong class="block text-slate-800">${fmtRp(item.c1_harga_bulanan)}</strong></div>
+              <div><span class="text-slate-500">C3 Kecepatan:</span> <strong class="block text-slate-800">${item.c3_kecepatan} Mbps</strong></div>
+              <div><span class="text-slate-500">C2 Area:</span> <strong class="text-slate-800">${item.c2_area}/100</strong></div>
+              <div><span class="text-slate-500">C4 TV Kabel:</span> <strong class="text-slate-800">${item.c4_tv_kabel}/100</strong></div>
+              <div class="col-span-2"><span class="text-slate-500">C5 Biaya Registrasi:</span> <strong class="text-slate-800">${fmtRp(item.c5_biaya_registrasi)}</strong></div>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+              <span class="text-xs font-semibold text-slate-500">Skor Preferensi (V<sub>i</sub>)</span>
+              <span class="text-xl font-extrabold text-indigo-700 mono-num">${fmtNum(item.preference_score, 4)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Populate Radar Selectors
+      const selA = document.getElementById('radarSelectA');
+      const selB = document.getElementById('radarSelectB');
+      const optsHtml = saw.rankings.map(r =>
+        `<option value="${escapeHtml(r.kode)}">#${r.rank} ${escapeHtml(r.kode)} — ${escapeHtml(r.nama_alternatif)}</option>`
+      ).join('');
+      selA.innerHTML = optsHtml;
+      selB.innerHTML = optsHtml;
+      if (saw.rankings.length >= 2) {
+        selA.value = saw.rankings[0].kode;
+        selB.value = saw.rankings[1].kode;
+      }
+
+      renderTop10Chart();
+      renderRadarChart();
+      renderDashboardRankingTable();
+    }
+
+    function renderTop10Chart() {
+      const top10 = STATE.sawData.saw.rankings.slice(0, 10);
+      const ctx = document.getElementById('chartTop10').getContext('2d');
+      if (STATE.charts.top10) STATE.charts.top10.destroy();
+
+      STATE.charts.top10 = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top10.map(r => `#${r.rank} ${r.kode} · ${r.nama_alternatif}`),
+          datasets: [{
+            label: 'Skor Preferensi SAW (Vi)',
+            data: top10.map(r => Number(r.preference_score.toFixed(4))),
+            backgroundColor: top10.map((_, i) => i === 0 ? '#4f46e5' : i === 1 ? '#0ea5e9' : i === 2 ? '#10b981' : '#94a3b8'),
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` Skor Vi: ${Number(ctx.raw).toFixed(4)}`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: Math.min(1, Math.ceil((top10[0]?.preference_score || 0.8) * 10 + 0.5) / 10),
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { size: 11 } },
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } },
+            },
+          },
+        },
+      });
+    }
+
+    function renderRadarChart() {
+      const rankings = STATE.sawData.saw.rankings;
+      const kodeA = document.getElementById('radarSelectA').value || rankings[0]?.kode;
+      const kodeB = document.getElementById('radarSelectB').value || rankings[1]?.kode;
+      const altA = rankings.find(r => r.kode === kodeA) || rankings[0];
+      const altB = rankings.find(r => r.kode === kodeB) || rankings[1] || rankings[0];
+      if (!altA || !altB) return;
+
+      const ctx = document.getElementById('chartRadar').getContext('2d');
+      if (STATE.charts.radar) STATE.charts.radar.destroy();
+
+      const labels = ['C1 Harga (Cost)', 'C2 Area', 'C3 Kecepatan', 'C4 TV Kabel', 'C5 Registrasi (Cost)'];
+      const valsA = ['C1', 'C2', 'C3', 'C4', 'C5'].map(c => Number(altA.normalized_values[c].toFixed(4)));
+      const valsB = ['C1', 'C2', 'C3', 'C4', 'C5'].map(c => Number(altB.normalized_values[c].toFixed(4)));
+
+      STATE.charts.radar = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: `#${altA.rank} ${altA.kode} (${altA.provider})`,
+              data: valsA,
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.20)',
+              pointBackgroundColor: '#4f46e5',
+              borderWidth: 2,
+            },
+            {
+              label: `#${altB.rank} ${altB.kode} (${altB.provider})`,
+              data: valsB,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.18)',
+              pointBackgroundColor: '#10b981',
+              borderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 1,
+              ticks: { stepSize: 0.25, font: { size: 10 }, backdropColor: 'transparent' },
+              pointLabels: { font: { size: 10, weight: '600' } },
+            },
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    function renderDashboardRankingTable() {
+      const q = document.getElementById('dashSearch').value.trim().toLowerCase();
+      const prov = document.getElementById('dashProviderFilter').value;
+      const rows = STATE.sawData.saw.rankings.filter(r => {
+        const matchProv = prov === 'all' || r.provider === prov;
+        const matchQ = !q || r.kode.toLowerCase().includes(q) || r.nama_alternatif.toLowerCase().includes(q) || r.provider.toLowerCase().includes(q);
+        return matchProv && matchQ;
+      });
+
+      document.getElementById('dashTableCount').textContent =
+        `Menampilkan ${rows.length} dari ${STATE.sawData.saw.rankings.length} alternatif paket ISP`;
+
+      const tbody = document.getElementById('dashRankingBody');
+      tbody.innerHTML = rows.map(r => {
+        const rankBadge = r.rank === 1
+          ? 'bg-amber-100 text-amber-900 font-extrabold'
+          : r.rank === 2
+          ? 'bg-slate-200 text-slate-900 font-bold'
+          : r.rank === 3
+          ? 'bg-orange-100 text-orange-900 font-bold'
+          : 'text-slate-600 font-semibold';
+        return `
+          <tr class="hover:bg-indigo-50/40 transition">
+            <td class="px-4 py-2.5 text-center"><span class="inline-block px-2 py-0.5 rounded-lg ${rankBadge}">#${r.rank}</span></td>
+            <td class="px-3 py-2.5 font-bold text-slate-700">${escapeHtml(r.kode)}</td>
+            <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(r.nama_alternatif)}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">${escapeHtml(r.provider)}</span></td>
+            <td class="px-3 py-2.5 text-right mono-num">${fmtRp(r.c1_harga_bulanan)}</td>
+            <td class="px-3 py-2.5 text-right mono-num">${r.c2_area}</td>
+            <td class="px-3 py-2.5 text-right mono-num">${r.c3_kecepatan} Mbps</td>
+            <td class="px-3 py-2.5 text-right mono-num">${r.c4_tv_kabel}</td>
+            <td class="px-3 py-2.5 text-right mono-num">${fmtRp(r.c5_biaya_registrasi)}</td>
+            <td class="px-4 py-2.5 text-right font-extrabold text-indigo-700 mono-num">${fmtNum(r.preference_score, 4)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --------------------------- TAB 2: DATA ALTERNATIF ---------------------------
+    function renderAlternativesTable() {
+      const q = document.getElementById('dataSearch').value.trim().toLowerCase();
+      const prov = document.getElementById('dataProviderFilter').value;
+      const rows = STATE.sawData.saw.decision_rows.filter(r => {
+        const matchProv = prov === 'all' || r.provider === prov;
+        const matchQ = !q || r.kode.toLowerCase().includes(q) || r.nama_alternatif.toLowerCase().includes(q) || r.provider.toLowerCase().includes(q);
+        return matchProv && matchQ;
+      });
+
+      document.getElementById('dataCountLabel').textContent =
+        `Menampilkan ${rows.length} dari ${STATE.sawData.total_alternatives} data alternatif`;
+
+      const tbody = document.getElementById('dataAlternativesBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-2.5 font-bold text-slate-800">${escapeHtml(r.kode)}</td>
+          <td class="px-4 py-2.5 font-medium text-slate-900">${escapeHtml(r.nama_alternatif)}</td>
+          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold">${escapeHtml(r.provider)}</span></td>
+          <td class="px-3 py-2.5 text-right mono-num">${fmtRp(r.c1_harga_bulanan)}</td>
+          <td class="px-3 py-2.5 text-right mono-num">${r.c2_area}</td>
+          <td class="px-3 py-2.5 text-right mono-num">${r.c3_kecepatan} Mbps</td>
+          <td class="px-3 py-2.5 text-right mono-num">${r.c4_tv_kabel}</td>
+          <td class="px-3 py-2.5 text-right mono-num">${fmtRp(r.c5_biaya_registrasi)}</td>
+          <td class="px-4 py-2.5 text-center whitespace-nowrap">
+            <button data-edit="${escapeHtml(r.kode)}" type="button" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold mr-1 cursor-pointer">Edit</button>
+            <button data-delete="${escapeHtml(r.kode)}" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.edit));
+      });
+      tbody.querySelectorAll('[data-delete]').forEach(btn => {
+        btn.addEventListener('click', () => handleDeleteAlternative(btn.dataset.delete));
+      });
+    }
+
+    function openCreateModal() {
+      document.getElementById('altFormMode').value = 'create';
+      document.getElementById('altModalTitle').textContent = 'Tambah Alternatif Paket ISP';
+      const kodeInput = document.getElementById('formKode');
+      kodeInput.disabled = false;
+      document.getElementById('altForm').reset();
+      // Sarankan kode berikutnya
+      const existing = STATE.sawData?.saw.decision_rows.map(r => r.kode) || [];
+      let nextNum = existing.length + 1;
+      while (existing.includes('A' + String(nextNum).padStart(2, '0'))) nextNum++;
+      kodeInput.value = 'A' + String(nextNum).padStart(2, '0');
+      document.getElementById('altModal').classList.remove('hidden');
+    }
+
+    function openEditModal(kode) {
+      const item = STATE.sawData.saw.decision_rows.find(r => r.kode === kode);
+      if (!item) return;
+      document.getElementById('altFormMode').value = 'edit';
+      document.getElementById('altModalTitle').textContent = `Edit Alternatif — ${item.kode}`;
+      const kodeInput = document.getElementById('formKode');
+      kodeInput.value = item.kode;
+      kodeInput.disabled = true;
+      document.getElementById('formProvider').value = item.provider;
+      document.getElementById('formNama').value = item.nama_alternatif;
+      document.getElementById('formC1').value = item.c1_harga_bulanan;
+      document.getElementById('formC2').value = item.c2_area;
+      document.getElementById('formC3').value = item.c3_kecepatan;
+      document.getElementById('formC4').value = item.c4_tv_kabel;
+      document.getElementById('formC5').value = item.c5_biaya_registrasi;
+      document.getElementById('altModal').classList.remove('hidden');
+    }
+
+    function closeAltModal() {
+      document.getElementById('altModal').classList.add('hidden');
+    }
+
+    async function handleAltFormSubmit(e) {
+      e.preventDefault();
+      const mode = document.getElementById('altFormMode').value;
+      const kode = document.getElementById('formKode').value.trim().toUpperCase();
+      const payload = {
+        kode,
+        provider: document.getElementById('formProvider').value.trim(),
+        nama_alternatif: document.getElementById('formNama').value.trim(),
+        c1_harga_bulanan: Number(document.getElementById('formC1').value),
+        c2_area: Number(document.getElementById('formC2').value),
+        c3_kecepatan: Number(document.getElementById('formC3').value),
+        c4_tv_kabel: Number(document.getElementById('formC4').value),
+        c5_biaya_registrasi: Number(document.getElementById('formC5').value),
+      };
+
+      try {
+        if (mode === 'create') {
+          const res = await apiFetch('/api/alternatives', { method: 'POST', body: JSON.stringify(payload) });
+          showToast(res.message, 'success');
+        } else {
+          const { kode: _ignored, ...updateBody } = payload;
+          const res = await apiFetch(`/api/alternatives/${encodeURIComponent(kode)}`, { method: 'PUT', body: JSON.stringify(updateBody) });
+          showToast(res.message, 'success');
+        }
+        closeAltModal();
+        await loadAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleDeleteAlternative(kode) {
+      if (!confirm(`Yakin ingin menghapus alternatif ${kode}?`)) return;
+      try {
+        const res = await apiFetch(`/api/alternatives/${encodeURIComponent(kode)}`, { method: 'DELETE' });
+        showToast(res.message, res.warning_below_min ? 'warning' : 'success');
+        await loadAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleResetAlternatives() {
+      if (!confirm('Reset seluruh data alternatif kembali ke 50 data default CSV?')) return;
+      try {
+        const res = await apiFetch('/api/alternatives/reset', { method: 'POST' });
+        showToast(res.message, 'success');
+        await loadAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleImportCsvFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const res = await apiFetch('/api/alternatives/import/csv', {
+          method: 'POST',
+          body: JSON.stringify({ csv_content: text }),
+        });
+        showToast(res.message, res.warning_below_min ? 'warning' : 'success');
+        await loadAllData();
+      } catch (err) {
+        showToast(`Import CSV gagal: ${err.message}`, 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    // --------------------------- TAB 3: AHP ---------------------------
+    function renderAhpTab(ahp) {
+      STATE.ahpPreview = ahp;
+
+      // Criteria table
+      const critBody = document.getElementById('ahpCriteriaTableBody');
+      critBody.innerHTML = ahp.criteria_details.map(c => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 font-extrabold text-indigo-700">${escapeHtml(c.code)}</td>
+          <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(c.name)}</td>
+          <td class="px-4 py-2.5 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${c.category === 'Cost' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+              ${escapeHtml(c.category)}
+            </span>
+          </td>
+          <td class="px-4 py-2.5 text-slate-600">${escapeHtml(c.unit)}</td>
+          <td class="px-4 py-2.5 text-right font-extrabold text-slate-900 mono-num">${fmtNum(c.weight, 5)}</td>
+          <td class="px-4 py-2.5 text-right font-semibold text-indigo-700 mono-num">${c.weight_percent.toFixed(2)}%</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-slate-50 font-bold">
+          <td colspan="4" class="px-4 py-2.5 text-right text-slate-700">Total Bobot Prioritas (&Sigma;w<sub>j</sub>)</td>
+          <td class="px-4 py-2.5 text-right text-slate-900 mono-num">${fmtNum(ahp.weight_sum, 5)}</td>
+          <td class="px-4 py-2.5 text-right text-indigo-700 mono-num">100.00%</td>
+        </tr>
+      `;
+
+      // Pairwise Matrix 5x5 interactive
+      const matBody = document.getElementById('ahpMatrixBody');
+      const mat = ahp.pairwise_matrix;
+      matBody.innerHTML = CRITERIA_META.map((crit, i) => {
+        const cells = CRITERIA_META.map((_, j) => {
+          const val = mat[i][j];
+          if (i === j) {
+            return `<td class="p-2 border border-slate-200 bg-slate-100 text-center font-bold text-slate-500 mono-num">1.00000</td>`;
+          }
+          if (i < j) {
+            return `
+              <td class="p-1.5 border border-slate-200 bg-indigo-50/60">
+                <input
+                  data-ahp-i="${i}" data-ahp-j="${j}"
+                  type="number" step="0.00001" min="0.11111" max="9"
+                  value="${Number(val.toFixed(5))}"
+                  class="ahp-cell-input w-full text-center text-xs font-bold text-indigo-900 bg-white border border-indigo-200 rounded-lg py-1.5 px-1 mono-num focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </td>
+            `;
+          }
+          return `
+            <td id="ahp-recip-${i}-${j}" class="p-2 border border-slate-200 bg-slate-50 text-center text-slate-600 mono-num">
+              ${val.toFixed(5)}
+            </td>
+          `;
+        }).join('');
+        return `
+          <tr>
+            <td class="p-2.5 border border-slate-200 bg-slate-50 font-bold text-slate-800 whitespace-nowrap">${crit.code} · ${crit.short}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      // Live reciprocal sync
+      matBody.querySelectorAll('.ahp-cell-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.ahpI);
+          const j = Number(inp.dataset.ahpJ);
+          const v = Number(inp.value);
+          const recipCell = document.getElementById(`ahp-recip-${j}-${i}`);
+          if (recipCell) {
+            recipCell.textContent = v > 0 ? (1 / v).toFixed(5) : 'Invalid';
+          }
+        });
+      });
+
+      updateAhpStatusCard(ahp);
+      renderAhpWeightsChart(ahp);
+    }
+
+    function readAhpMatrixFromDom() {
+      const n = 5;
+      const mat = Array.from({ length: n }, () => Array(n).fill(1.0));
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const inp = document.querySelector(`.ahp-cell-input[data-ahp-i="${i}"][data-ahp-j="${j}"]`);
+          const val = Number(inp?.value);
+          if (!val || val <= 0 || Number.isNaN(val)) {
+            throw new Error(`Nilai perbandingan (${CRITERIA_META[i].code} vs ${CRITERIA_META[j].code}) harus bilangan positif (> 0).`);
+          }
+          mat[i][j] = val;
+          mat[j][i] = 1.0 / val;
+        }
+      }
+      return mat;
+    }
+
+    function updateAhpStatusCard(ahp) {
+      const ok = ahp.is_consistent;
+      const card = document.getElementById('ahpStatusCard');
+      const pill = document.getElementById('ahpStatusPill');
+      const crEl = document.getElementById('ahpCrVal');
+      const saveBtn = document.getElementById('btnSaveAhp');
+
+      card.className = `rounded-2xl p-5 border shadow-xs ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-300'}`;
+      pill.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${ok ? 'bg-emerald-600' : 'bg-rose-600'}`;
+      pill.textContent = ahp.status;
+
+      document.getElementById('ahpLambdaVal').textContent = fmtNum(ahp.lambda_max, 4);
+      document.getElementById('ahpCiVal').textContent = fmtNum(ahp.ci, 4);
+      document.getElementById('ahpRiVal').textContent = fmtNum(ahp.ri, 2);
+      crEl.textContent = fmtNum(ahp.cr, 4);
+      crEl.className = `text-lg font-extrabold mono-num ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
+      document.getElementById('ahpStatusMessage').textContent = ahp.message;
+
+      saveBtn.disabled = !ok;
+    }
+
+    function renderAhpWeightsChart(ahp) {
+      const ctx = document.getElementById('chartAhpWeights').getContext('2d');
+      if (STATE.charts.ahpWeights) STATE.charts.ahpWeights.destroy();
+
+      STATE.charts.ahpWeights = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ahp.criteria_details.map(c => `${c.code} (${c.category})`),
+          datasets: [{
+            label: 'Bobot Prioritas (%)',
+            data: ahp.criteria_details.map(c => Number((c.weight * 100).toFixed(2))),
+            backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'],
+            borderRadius: 8,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` Bobot: ${ctx.raw}%` } },
+          },
+          scales: {
+            y: { beginAtZero: true, max: 60, ticks: { callback: v => v + '%', font: { size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    async function handlePreviewAhp() {
+      try {
+        const matrix = readAhpMatrixFromDom();
+        const ahp = await apiFetch('/api/ahp/calculate', {
+          method: 'POST',
+          body: JSON.stringify({ pairwise_matrix: matrix }),
+        });
+        STATE.ahpPreview = ahp;
+        updateAhpStatusCard(ahp);
+        renderAhpWeightsChart(ahp);
+        showToast(
+          ahp.is_consistent
+            ? `Preview AHP KONSISTEN (CR = ${fmtNum(ahp.cr, 4)}). Klik Simpan Bobot AHP untuk menerapkan.`
+            : `PERINGATAN: Matriks TIDAK KONSISTEN (CR = ${fmtNum(ahp.cr, 4)} > 0,10). Penyimpanan diblokir.`,
+          ahp.is_consistent ? 'success' : 'error'
+        );
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleSaveAhp() {
+      try {
+        const matrix = readAhpMatrixFromDom();
+        const res = await apiFetch('/api/ahp', {
+          method: 'PUT',
+          body: JSON.stringify({ pairwise_matrix: matrix }),
+        });
+        showToast(res.message, 'success');
+        await loadAllData();
+      } catch (err) {
+        if (err.data?.ahp) {
+          updateAhpStatusCard(err.data.ahp);
+          renderAhpWeightsChart(err.data.ahp);
+        }
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleResetAhp() {
+      try {
+        const res = await apiFetch('/api/ahp/reset', { method: 'POST' });
+        showToast(res.message, 'success');
+        await loadAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // --------------------------- TAB 4: AUDIT MANUAL ---------------------------
+    function renderAuditTab() {
+      const { ahp, saw } = STATE.sawData;
+
+      // 1. Pairwise Matrix A
+      const pwBody = document.getElementById('auditPairwiseBody');
+      pwBody.innerHTML = ahp.pairwise_matrix.map((row, i) => `
+        <tr>
+          <td class="px-3 py-2 text-left font-bold text-slate-800">${ahp.criteria_codes[i]}</td>
+          ${row.map(v => `<td class="px-3 py-2">${fmtNum(v, 5)}</td>`).join('')}
+        </tr>
+      `).join('') + `
+        <tr class="bg-slate-100 font-extrabold text-slate-900">
+          <td class="px-3 py-2 text-left">Jumlah Kolom</td>
+          ${ahp.column_sums.map(v => `<td class="px-3 py-2">${fmtNum(v, 5)}</td>`).join('')}
+        </tr>
+      `;
+
+      // 2. Normalized AHP Matrix + w
+      const normBody = document.getElementById('auditNormAhpBody');
+      normBody.innerHTML = ahp.normalized_matrix.map((row, i) => `
+        <tr>
+          <td class="px-2.5 py-2 text-left font-bold text-slate-800">${ahp.criteria_codes[i]}</td>
+          ${row.map(v => `<td class="px-2.5 py-2">${fmtNum(v, 5)}</td>`).join('')}
+          <td class="px-2.5 py-2 font-extrabold text-indigo-700">${fmtNum(ahp.weights[i], 5)}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-slate-100 font-extrabold text-slate-900">
+          <td class="px-2.5 py-2 text-left">Total</td>
+          <td class="px-2.5 py-2">1.00000</td><td class="px-2.5 py-2">1.00000</td>
+          <td class="px-2.5 py-2">1.00000</td><td class="px-2.5 py-2">1.00000</td>
+          <td class="px-2.5 py-2">1.00000</td>
+          <td class="px-2.5 py-2 text-indigo-700">${fmtNum(ahp.weight_sum, 5)}</td>
+        </tr>
+      `;
+
+      // 3. Consistency Table
+      document.getElementById('auditConsistencyBody').innerHTML = ahp.criteria_details.map(c => `
+        <tr>
+          <td class="px-3 py-2 text-left font-semibold text-slate-800">${c.code} — ${escapeHtml(c.name)}</td>
+          <td class="px-3 py-2">${fmtNum(c.weight, 5)}</td>
+          <td class="px-3 py-2">${fmtNum(c.weighted_sum, 5)}</td>
+          <td class="px-3 py-2 font-bold text-slate-900">${fmtNum(c.consistency_vector, 5)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('auditConsistencySummary').innerHTML = `
+        <div class="flex justify-between"><span>Jumlah Kriteria (n)</span><strong>${ahp.n}</strong></div>
+        <div class="flex justify-between"><span>&lambda;<sub>maks</sub> = rata-rata(CV)</span><strong>${fmtNum(ahp.lambda_max, 4)}</strong></div>
+        <div class="flex justify-between"><span>CI = (&lambda;<sub>maks</sub> &minus; n) / (n &minus; 1)</span><strong>${fmtNum(ahp.ci, 4)}</strong></div>
+        <div class="flex justify-between"><span>RI Saaty (n = ${ahp.n})</span><strong>${fmtNum(ahp.ri, 2)}</strong></div>
+        <div class="flex justify-between pt-2 border-t border-slate-200 text-sm">
+          <span class="font-bold">CR = CI / RI</span>
+          <strong class="${ahp.is_consistent ? 'text-emerald-700' : 'text-rose-700'}">${fmtNum(ahp.cr, 4)} (${ahp.status})</strong>
+        </div>
+      `;
+
+      // 4. Extreme Values SAW
+      document.getElementById('auditExtremeBody').innerHTML = CRITERIA_META.map(c => {
+        const ex = saw.extreme_values[c.code];
+        const isRp = c.code === 'C1' || c.code === 'C5';
+        const minStr = isRp ? fmtRp(ex.min) : ex.min;
+        const maxStr = isRp ? fmtRp(ex.max) : ex.max;
+        const refStr = ex.reference_type === 'min' ? `min = ${minStr}` : `max = ${maxStr}`;
+        return `
+          <tr>
+            <td class="px-3 py-2 font-bold text-indigo-700">${c.code}</td>
+            <td class="px-3 py-2 font-medium text-slate-800">${escapeHtml(ex.name)}</td>
+            <td class="px-3 py-2 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ex.category === 'Cost' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${ex.category}</span>
+            </td>
+            <td class="px-3 py-2 text-right">${minStr}</td>
+            <td class="px-3 py-2 text-right">${maxStr}</td>
+            <td class="px-3 py-2 text-right font-bold text-slate-900">${refStr}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 5. Top 3 Formula Substitution
+      const w = saw.weights;
+      document.getElementById('auditTop3Formulas').innerHTML = saw.rankings.slice(0, 3).map(r => {
+        const nv = r.normalized_values;
+        const wv = r.weighted_values;
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+            <div class="flex justify-between font-bold text-slate-900">
+              <span>#${r.rank} · ${escapeHtml(r.kode)} (${escapeHtml(r.nama_alternatif)})</span>
+              <span class="text-indigo-700 mono-num">V = ${fmtNum(r.preference_score, 4)}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mono-num leading-relaxed">
+              r = [${fmtNum(nv.C1)}, ${fmtNum(nv.C2)}, ${fmtNum(nv.C3)}, ${fmtNum(nv.C4)}, ${fmtNum(nv.C5)}]
+            </p>
+            <p class="text-[11px] text-slate-700 mono-num leading-relaxed">
+              V = (${fmtNum(w[0], 5)}&times;${fmtNum(nv.C1)}) + (${fmtNum(w[1], 5)}&times;${fmtNum(nv.C2)}) + (${fmtNum(w[2], 5)}&times;${fmtNum(nv.C3)}) + (${fmtNum(w[3], 5)}&times;${fmtNum(nv.C4)}) + (${fmtNum(w[4], 5)}&times;${fmtNum(nv.C5)})
+              = ${fmtNum(wv.C1)} + ${fmtNum(wv.C2)} + ${fmtNum(wv.C3)} + ${fmtNum(wv.C4)} + ${fmtNum(wv.C5)} = <strong>${fmtNum(r.preference_score, 4)}</strong>
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      renderAuditMatrixTable();
+    }
+
+    function renderAuditMatrixTable() {
+      const mode = document.getElementById('auditModeSelect').value;
+      const q = document.getElementById('auditSearch').value.trim().toLowerCase();
+      const rows = STATE.sawData.saw.rankings.filter(r =>
+        !q || r.kode.toLowerCase().includes(q) || r.nama_alternatif.toLowerCase().includes(q) || r.provider.toLowerCase().includes(q)
+      );
+
+      const head = document.getElementById('auditMatrixHead');
+      const colLabels = mode === 'X'
+        ? ['C1 Harga (Rp)', 'C2 Area', 'C3 Kecepatan', 'C4 TV Kabel', 'C5 Registrasi (Rp)']
+        : mode === 'W'
+        ? ['w1·r1 (C1)', 'w2·r2 (C2)', 'w3·r3 (C3)', 'w4·r4 (C4)', 'w5·r5 (C5)']
+        : ['r_i1 (C1)', 'r_i2 (C2)', 'r_i3 (C3)', 'r_i4 (C4)', 'r_i5 (C5)'];
+
+      head.innerHTML = `
+        <tr>
+          <th class="px-3 py-3 text-center">Rank</th>
+          <th class="px-3 py-3 text-left">Kode</th>
+          <th class="px-3 py-3 text-left">Nama Alternatif</th>
+          ${colLabels.map(l => `<th class="px-3 py-3 text-right">${l}</th>`).join('')}
+          <th class="px-4 py-3 text-right text-indigo-700">Skor V<sub>i</sub></th>
+        </tr>
+      `;
+
+      document.getElementById('auditMatrixBody').innerHTML = rows.map(r => {
+        let cells;
+        if (mode === 'X') {
+          cells = [
+            fmtRp(r.c1_harga_bulanan),
+            r.c2_area,
+            `${r.c3_kecepatan} Mbps`,
+            r.c4_tv_kabel,
+            fmtRp(r.c5_biaya_registrasi),
+          ];
+        } else if (mode === 'W') {
+          cells = ['C1', 'C2', 'C3', 'C4', 'C5'].map(c => fmtNum(r.weighted_values[c], 4));
+        } else {
+          cells = ['C1', 'C2', 'C3', 'C4', 'C5'].map(c => fmtNum(r.normalized_values[c], 4));
+        }
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 text-center font-bold">#${r.rank}</td>
+            <td class="px-3 py-2 text-left font-bold text-slate-700">${escapeHtml(r.kode)}</td>
+            <td class="px-3 py-2 text-left font-medium text-slate-900">${escapeHtml(r.nama_alternatif)}</td>
+            ${cells.map(v => `<td class="px-3 py-2 text-right">${v}</td>`).join('')}
+            <td class="px-4 py-2 text-right font-extrabold text-indigo-700">${fmtNum(r.preference_score, 4)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --------------------------- TAB 5: DECISION ANALYSIS ---------------------------
+    function populateAnalysisSelectors() {
+      const rankings = STATE.sawData.saw.rankings;
+      const opts = rankings.map(r =>
+        `<option value="${escapeHtml(r.kode)}">#${r.rank} ${escapeHtml(r.kode)} — ${escapeHtml(r.nama_alternatif)} (${fmtNum(r.preference_score, 4)})</option>`
+      ).join('');
+
+      const wfSel = document.getElementById('whatIfTarget');
+      const gTarget = document.getElementById('goalTarget');
+      const gRival = document.getElementById('goalRival');
+
+      wfSel.innerHTML = opts;
+      gTarget.innerHTML = opts;
+      gRival.innerHTML = opts;
+
+      if (rankings.length >= 2) {
+        wfSel.value = rankings[1].kode;
+        gTarget.value = rankings[1].kode;
+        gRival.value = rankings[0].kode;
+      }
+      fillWhatIfInputs();
+
+      // Sinkronkan slider ke bobot AHP aktif
+      const w = STATE.sawData.ahp.weights_dict;
+      setSlidersFromWeights(w);
+    }
+
+    function fillWhatIfInputs() {
+      const kode = document.getElementById('whatIfTarget').value;
+      const item = STATE.sawData?.saw.rankings.find(r => r.kode === kode);
+      if (!item) return;
+      document.getElementById('whatIfC1').value = item.c1_harga_bulanan;
+      document.getElementById('whatIfC2').value = item.c2_area;
+      document.getElementById('whatIfC3').value = item.c3_kecepatan;
+      document.getElementById('whatIfC4').value = item.c4_tv_kabel;
+      document.getElementById('whatIfC5').value = item.c5_biaya_registrasi;
+    }
+
+    async function handleRunWhatIf() {
+      const target_kode = document.getElementById('whatIfTarget').value;
+      const changes = {
+        c1_harga_bulanan: Number(document.getElementById('whatIfC1').value),
+        c2_area: Number(document.getElementById('whatIfC2').value),
+        c3_kecepatan: Number(document.getElementById('whatIfC3').value),
+        c4_tv_kabel: Number(document.getElementById('whatIfC4').value),
+        c5_biaya_registrasi: Number(document.getElementById('whatIfC5').value),
+      };
+      try {
+        const res = await apiFetch('/api/analysis/what-if', {
+          method: 'POST',
+          body: JSON.stringify({ target_kode, changes }),
+        });
+        const box = document.getElementById('whatIfResultBox');
+        const improved = res.rank_improvement > 0;
+        const dropped = res.rank_improvement < 0;
+        const badgeCls = improved ? 'bg-emerald-100 text-emerald-800' : dropped ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700';
+        const rankDeltaTxt = improved ? `Naik +${res.rank_improvement} posisi` : dropped ? `Turun ${res.rank_improvement} posisi` : 'Peringkat tetap';
+
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-900">${escapeHtml(res.target_kode)} — ${escapeHtml(res.nama_alternatif)}</h4>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">${rankDeltaTxt}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">Sebelum Simulasi</p>
+                <p class="text-base font-extrabold text-slate-800 mono-num">#${res.before.rank}</p>
+                <p class="text-xs text-slate-600 mono-num">V = ${fmtNum(res.before.preference_score, 4)}</p>
+              </div>
+              <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
+                <p class="text-[11px] text-indigo-700">Sesudah Simulasi</p>
+                <p class="text-base font-extrabold text-indigo-800 mono-num">#${res.after.rank}</p>
+                <p class="text-xs text-indigo-700 mono-num">V = ${fmtNum(res.after.preference_score, 4)}</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">Selisih Skor (&Delta;V)</p>
+                <p class="text-base font-extrabold ${res.score_delta >= 0 ? 'text-emerald-700' : 'text-rose-700'} mono-num">${res.score_delta >= 0 ? '+' : ''}${fmtNum(res.score_delta, 4)}</p>
+                <p class="text-[11px] text-slate-500">Top #1: ${escapeHtml(res.top_1_after.kode)}</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-3 border border-slate-100">${escapeHtml(res.interpretation)}</p>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function setSlidersFromWeights(wDict) {
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(code => {
+        const pct = Number((Number(wDict[code]) * 100).toFixed(1));
+        document.getElementById(`slider${code}`).value = pct;
+        document.getElementById(`slider${code}Val`).textContent = `${pct.toFixed(1)}%`;
+      });
+      updateSliderTotalLabel();
+    }
+
+    function updateSliderTotalLabel() {
+      const sum = ['C1', 'C2', 'C3', 'C4', 'C5'].reduce((acc, c) => acc + Number(document.getElementById(`slider${c}`).value), 0);
+      const badge = document.getElementById('sliderTotalBadge');
+      badge.textContent = `Total: ${sum.toFixed(1)}%`;
+      const isOk = Math.abs(sum - 100) <= 0.5;
+      badge.className = `px-2 py-0.5 rounded-full text-[11px] font-bold mono-num ${isOk ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+    }
+
+    function normalizeSliders() {
+      const vals = ['C1', 'C2', 'C3', 'C4', 'C5'].map(c => Number(document.getElementById(`slider${c}`).value));
+      const sum = vals.reduce((a, b) => a + b, 0);
+      if (sum <= 0) {
+        setSlidersFromWeights({ C1: 0.2, C2: 0.2, C3: 0.2, C4: 0.2, C5: 0.2 });
+        return;
+      }
+      const norm = {};
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach((c, idx) => { norm[c] = vals[idx] / sum; });
+      setSlidersFromWeights(norm);
+    }
+
+    async function loadAllScenarios() {
+      try {
+        const res = await apiFetch('/api/analysis/scenarios');
+        STATE.scenariosAll = res.scenarios;
+        const tbody = document.getElementById('scenariosSummaryBody');
+        tbody.innerHTML = Object.values(res.scenarios).map(s => {
+          const sw = s.scenario_weights;
+          const wTxt = `${(sw.C1 * 100).toFixed(0)}%, ${(sw.C2 * 100).toFixed(0)}%, ${(sw.C3 * 100).toFixed(0)}%, ${(sw.C4 * 100).toFixed(0)}%, ${(sw.C5 * 100).toFixed(0)}%`;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(s.scenario_name)}</td>
+              <td class="px-3 py-2.5 text-slate-600 mono-num">${wTxt}</td>
+              <td class="px-3 py-2.5 font-bold text-indigo-700">${escapeHtml(s.top_1_scenario.kode)} — ${escapeHtml(s.top_1_scenario.nama_alternatif)}</td>
+              <td class="px-3 py-2.5 text-right font-bold mono-num">${fmtNum(s.top_1_scenario.preference_score, 4)}</td>
+              <td class="px-3 py-2.5 text-center">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.rank_reversal_top1 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${s.rank_reversal_top1 ? 'Ya (Berubah)' : 'Tidak (Stabil)'}
+                </span>
+              </td>
+              <td class="px-3 py-2.5 text-right font-bold mono-num">${fmtNum(s.spearman.rho, 4)}</td>
+              <td class="px-3 py-2.5 text-slate-600">${escapeHtml(s.spearman.interpretation)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Tampilkan default baseline jika belum ada simulasi sensitivitas
+        if (!STATE.lastSensitivity && res.scenarios.baseline) {
+          displaySensitivityResult(res.scenarios.baseline);
+        }
+      } catch (err) {
+        showToast(`Gagal memuat ringkasan skenario: ${err.message}`, 'error');
+      }
+    }
+
+    async function runScenarioPreset(key) {
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        const active = btn.dataset.scenario === key;
+        btn.className = `scenario-btn text-left p-3.5 rounded-xl transition cursor-pointer ${
+          active
+            ? 'border-2 border-indigo-500 bg-indigo-50 hover:bg-indigo-100/70'
+            : 'border border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50'
+        }`;
+      });
+      try {
+        const res = await apiFetch('/api/analysis/sensitivity', {
+          method: 'POST',
+          body: JSON.stringify({ scenario_key: key }),
+        });
+        setSlidersFromWeights(res.scenario_weights);
+        displaySensitivityResult(res);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function runCustomSensitivity() {
+      const raw = {};
+      let sum = 0;
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(c => {
+        const v = Number(document.getElementById(`slider${c}`).value);
+        raw[c] = v;
+        sum += v;
+      });
+      if (sum <= 0) {
+        showToast('Total bobot slider harus > 0%.', 'error');
+        return;
+      }
+      const custom_weights = {};
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(c => { custom_weights[c] = raw[c] / sum; });
+      setSlidersFromWeights(custom_weights);
+
+      try {
+        const res = await apiFetch('/api/analysis/sensitivity', {
+          method: 'POST',
+          body: JSON.stringify({ custom_weights }),
+        });
+        displaySensitivityResult(res);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function displaySensitivityResult(res) {
+      STATE.lastSensitivity = res;
+      const box = document.getElementById('sensitivityMetaBox');
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-900">${escapeHtml(res.scenario_name)}</span>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${res.rank_reversal_top1 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+              ${res.rank_reversal_top1 ? 'RANK REVERSAL TERDETEKSI' : 'PERINGKAT #1 ROBUST'}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 mono-num">
+              Spearman &rho; = ${fmtNum(res.spearman.rho, 4)}
+            </span>
+          </div>
+        </div>
+        <p class="text-slate-700 leading-relaxed">${escapeHtml(res.interpretation)}</p>
+      `;
+      renderSensitivityChart(res);
+    }
+
+    function renderSensitivityChart(res) {
+      const ctx = document.getElementById('chartSensitivity').getContext('2d');
+      if (STATE.charts.sensitivity) STATE.charts.sensitivity.destroy();
+      const top10 = res.top_10_comparison;
+
+      STATE.charts.sensitivity = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top10.map(r => `#${r.scenario_rank} ${r.kode}`),
+          datasets: [
+            {
+              label: 'Skor Baseline AHP',
+              data: top10.map(r => Number(r.baseline_score.toFixed(4))),
+              backgroundColor: '#cbd5e1',
+              borderRadius: 4,
+            },
+            {
+              label: 'Skor Skenario Aktif',
+              data: top10.map(r => Number(r.scenario_score.toFixed(4))),
+              backgroundColor: '#4f46e5',
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11 } } },
+          },
+          scales: {
+            y: { beginAtZero: true, max: 1, ticks: { font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+    }
+
+    async function handleRunGoalSeeking() {
+      const target_kode = document.getElementById('goalTarget').value;
+      const rival_kode = document.getElementById('goalRival').value;
+      const criterion_field = document.getElementById('goalCriterion').value;
+
+      try {
+        const res = await apiFetch('/api/analysis/goal-seeking', {
+          method: 'POST',
+          body: JSON.stringify({ target_kode, rival_kode, criterion_field }),
+        });
+        const box = document.getElementById('goalResultBox');
+        const isRp = criterion_field === 'c1_harga_bulanan' || criterion_field === 'c5_biaya_registrasi';
+        const fmtVal = v => v == null ? '-' : isRp ? fmtRp(v) : `${Number(v).toLocaleString('id-ID', { maximumFractionDigits: 2 })}`;
+
+        if (!res.feasible) {
+          box.innerHTML = `
+            <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <strong class="text-rose-800">Target Tidak Layak Dicapai (Infeasible)</strong>
+                <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold text-[10px]">TIDAK LAYAK</span>
+              </div>
+              <p class="text-rose-900 leading-relaxed">${escapeHtml(res.interpretation)}</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (res.already_ahead) {
+          box.innerHTML = `
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-900">
+              <strong>Sudah Unggul:</strong> ${escapeHtml(res.interpretation)}
+            </div>
+          `;
+          return;
+        }
+
+        const ver = res.verification;
+        box.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-900">${escapeHtml(res.target_kode)} (${escapeHtml(res.target_nama)}) &rarr; Salip ${escapeHtml(res.rival_kode)}</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">LAYAK (FEASIBLE)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p class="text-[11px] text-slate-500">Nilai ${escapeHtml(res.criterion.code)} Saat Ini</p>
+                <p class="text-sm font-extrabold text-slate-900 mono-num mt-0.5">${fmtVal(res.current_value)}</p>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+                <p class="text-[11px] text-amber-800">Titik Impas (Break-Even)</p>
+                <p class="text-sm font-extrabold text-amber-900 mono-num mt-0.5">${fmtVal(res.breakeven_value)}</p>
+              </div>
+              <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
+                <p class="text-[11px] text-indigo-700">Target Rekomendasi</p>
+                <p class="text-sm font-extrabold text-indigo-800 mono-num mt-0.5">${fmtVal(res.recommended_value)}</p>
+                <p class="text-[10px] text-indigo-600 mono-num">(${res.delta_percent >= 0 ? '+' : ''}${res.delta_percent}%)</p>
+              </div>
+            </div>
+            ${ver ? `
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-emerald-900">Verifikasi SAW Aktual:</span>
+                <span class="mono-num font-bold text-emerald-800">
+                  ${escapeHtml(res.target_kode)} = Rank #${ver.target_rank_after} (V = ${fmtNum(ver.target_score_after, 4)}) vs ${escapeHtml(res.rival_kode)} = Rank #${ver.rival_rank_after} (V = ${fmtNum(ver.rival_score_after, 4)})
+                </span>
+              </div>
+            ` : ''}
+            <p class="text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-3 border border-slate-100">${escapeHtml(res.interpretation)}</p>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // --------------------------- EVENT LISTENERS ---------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tab navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnRefreshAll').addEventListener('click', loadAllData);
+      document.getElementById('btnWarningReset').addEventListener('click', handleResetAlternatives);
+
+      // Tab 1 controls
+      document.getElementById('dashSearch').addEventListener('input', renderDashboardRankingTable);
+      document.getElementById('dashProviderFilter').addEventListener('change', renderDashboardRankingTable);
+      document.getElementById('radarSelectA').addEventListener('change', renderRadarChart);
+      document.getElementById('radarSelectB').addEventListener('change', renderRadarChart);
+
+      // Tab 2 controls
+      document.getElementById('dataSearch').addEventListener('input', renderAlternativesTable);
+      document.getElementById('dataProviderFilter').addEventListener('change', renderAlternativesTable);
+      document.getElementById('btnOpenAddModal').addEventListener('click', openCreateModal);
+      document.getElementById('btnCloseAltModal').addEventListener('click', closeAltModal);
+      document.getElementById('btnCancelAltModal').addEventListener('click', closeAltModal);
+      document.getElementById('altForm').addEventListener('submit', handleAltFormSubmit);
+      document.getElementById('btnResetData').addEventListener('click', handleResetAlternatives);
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        window.location.href = '/api/alternatives/export/csv';
+      });
+      document.getElementById('btnTriggerImportCsv').addEventListener('click', () => {
+        document.getElementById('inputImportCsv').click();
+      });
+      document.getElementById('inputImportCsv').addEventListener('change', handleImportCsvFile);
+
+      // Tab 3 controls
+      document.getElementById('btnPreviewAhp').addEventListener('click', handlePreviewAhp);
+      document.getElementById('btnSaveAhp').addEventListener('click', handleSaveAhp);
+      document.getElementById('btnResetAhp').addEventListener('click', handleResetAhp);
+
+      // Tab 4 controls
+      document.getElementById('auditSearch').addEventListener('input', renderAuditMatrixTable);
+      document.getElementById('auditModeSelect').addEventListener('change', renderAuditMatrixTable);
+
+      // Tab 5 controls
+      document.getElementById('whatIfTarget').addEventListener('change', fillWhatIfInputs);
+      document.getElementById('btnResetWhatIfFields').addEventListener('click', fillWhatIfInputs);
+      document.getElementById('btnRunWhatIf').addEventListener('click', handleRunWhatIf);
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => runScenarioPreset(btn.dataset.scenario));
+      });
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(code => {
+        document.getElementById(`slider${code}`).addEventListener('input', (e) => {
+          document.getElementById(`slider${code}Val`).textContent = `${Number(e.target.value).toFixed(1)}%`;
+          updateSliderTotalLabel();
+        });
+      });
+      document.getElementById('btnNormalizeSliders').addEventListener('click', normalizeSliders);
+      document.getElementById('btnRunCustomSensitivity').addEventListener('click', runCustomSensitivity);
+      document.getElementById('btnRunGoalSeeking').addEventListener('click', handleRunGoalSeeking);
+
+      // Initial load
+      loadAllData();
+    });
+  </script>
+</body>
+</html>

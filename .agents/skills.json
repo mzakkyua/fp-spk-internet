@@ -1,0 +1,14 @@
+{
+      "entries": [
+        {
+          "path": "~/ai-skills",
+          "include_only": [
+            "ponytail",
+            "ui-ux-pro-max",
+            "impeccable",
+            "systematic-debugging",
+            "verification-before-completion"
+          ]
+        }
+      ]
+    }

@@ -1,0 +1,51 @@
+kode,nama_alternatif,provider,c1_harga_bulanan,c2_area,c3_kecepatan,c4_tv_kabel,c5_biaya_registrasi
+A01,IndiHome JITU 1P 30 Mbps,IndiHome,280000,96,30,85,350000
+A02,IndiHome JITU 1P 50 Mbps,IndiHome,330000,96,50,87,300000
+A03,IndiHome JITU 1P 100 Mbps,IndiHome,415000,95,100,90,250000
+A04,IndiHome 2P Internet+TV 75 Mbps,IndiHome,445000,97,75,95,400000
+A05,IndiHome Gamer 150 Mbps,IndiHome,595000,93,150,92,500000
+A06,Biznet Home Internet 0D 65 Mbps,Biznet,250000,86,65,68,250000
+A07,Biznet Home Internet 1D 150 Mbps,Biznet,375000,85,150,74,250000
+A08,Biznet Home Internet 2D 250 Mbps,Biznet,575000,84,250,80,300000
+A09,Biznet Home Gamers 3D 300 Mbps,Biznet,700000,83,300,82,350000
+A10,Biznet Home Internet 1DS 100 Mbps,Biznet,325000,87,100,72,200000
+A11,MyRepublic Jet 30 Mbps,MyRepublic,245000,79,30,74,150000
+A12,MyRepublic Value 50 Mbps,MyRepublic,295000,80,50,78,150000
+A13,MyRepublic Fast 100 Mbps,MyRepublic,355000,81,100,82,125000
+A14,MyRepublic Nova 150 Mbps,MyRepublic,405000,78,150,84,100000
+A15,MyRepublic MyGamer 250 Mbps,MyRepublic,535000,76,250,86,100000
+A16,First Media Stream Value 50 Mbps,First Media,315000,77,50,88,250000
+A17,First Media Joy Value 75 Mbps,First Media,385000,78,75,91,225000
+A18,First Media Stream Pro 125 Mbps,First Media,475000,76,125,93,200000
+A19,First Media Joy Pro 175 Mbps,First Media,565000,75,175,95,200000
+A20,First Media Star Value 250 Mbps,First Media,695000,74,250,96,300000
+A21,Oxygen.id Stream 30 Mbps,Oxygen.id,249000,72,30,72,200000
+A22,Oxygen.id Stream+ 50 Mbps,Oxygen.id,309000,74,50,76,175000
+A23,Oxygen.id Stream+ 75 Mbps,Oxygen.id,359000,75,75,79,150000
+A24,Oxygen.id Squad 100 Mbps,Oxygen.id,419000,73,100,82,150000
+A25,Oxygen.id Squad Pro 200 Mbps,Oxygen.id,589000,70,200,84,125000
+A26,CBN Fiber 30 Mbps,CBN Fiber,269000,78,30,75,250000
+A27,CBN Fiber 50 Mbps,CBN Fiber,329000,80,50,79,225000
+A28,CBN Fiber 100 Mbps,CBN Fiber,439000,81,100,83,200000
+A29,CBN Fiber 150 Mbps,CBN Fiber,529000,79,150,85,175000
+A30,CBN Fiber 300 Mbps,CBN Fiber,749000,76,300,87,150000
+A31,ICONNET 20 Mbps,ICONNET,219000,90,20,48,250000
+A32,ICONNET 35 Mbps,ICONNET,255000,89,35,50,225000
+A33,ICONNET 50 Mbps,ICONNET,305000,88,50,54,200000
+A34,ICONNET 100 Mbps,ICONNET,425000,86,100,58,175000
+A35,ICONNET 150 Mbps,ICONNET,495000,84,150,60,150000
+A36,MNC Play Family 30 Mbps,MNC Play,289000,75,30,86,250000
+A37,MNC Play Super 50 Mbps,MNC Play,349000,76,50,89,225000
+A38,MNC Play Smart 70 Mbps,MNC Play,399000,74,70,91,200000
+A39,MNC Play Turbo 100 Mbps,MNC Play,469000,73,100,93,175000
+A40,MNC Play Ultimate 200 Mbps,MNC Play,639000,71,200,94,175000
+A41,XL Satu Fiber Value 30 Mbps,XL Satu,265000,81,30,69,150000
+A42,XL Satu Fiber Smart 50 Mbps,XL Satu,319000,82,50,73,125000
+A43,XL Satu Fiber Family 100 Mbps,XL Satu,389000,83,100,77,100000
+A44,XL Satu Fiber Super User 150 Mbps,XL Satu,459000,80,150,79,100000
+A45,XL Satu Fiber Ultimate 200 Mbps,XL Satu,559000,78,200,81,75000
+A46,Indosat HiFi 30 Mbps,Indosat HiFi,245000,74,30,54,100000
+A47,Indosat HiFi 50 Mbps,Indosat HiFi,285000,75,50,58,100000
+A48,Indosat HiFi 100 Mbps,Indosat HiFi,345000,77,100,62,75000
+A49,Indosat HiFi 200 Mbps,Indosat HiFi,465000,75,200,65,75000
+A50,Indosat HiFi 300 Mbps,Indosat HiFi,579000,73,300,68,50000
