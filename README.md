@@ -46,7 +46,7 @@ Lima kriteria penilaian beserta matriks perbandingan berpasangan AHP default men
 ### 1. Instalasi (Cukup Sekali di Laptop Masing-Masing)
 
 ```bash
-git clone <URL_REPO_GITHUB_KALIAN>
+git clone https://github.com/mzakkyua/fp-spk-internet.git
 cd fp-spk-internet
 ```
 

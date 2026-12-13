@@ -73,7 +73,7 @@ Aplikasi berjalan **100% lokal (offline-ready tanpa internet)** sehingga aman sa
 
 **1. Clone repository dari GitHub & masuk ke folder proyek:**
 ```bash
-git clone <URL_REPO_GITHUB_KALIAN>
+git clone https://github.com/mzakkyua/fp-spk-internet.git
 cd fp-spk-internet
 ```
 
