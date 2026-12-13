@@ -414,7 +414,7 @@ def generate_audit_markdown(
         )
     lines.append("")
 
-    lines.append("### 4.2 What-If Analysis (Simulasi Diskon Harga Bulanan Runner-Up)")
+    lines.append("### 4.2 What-If Analysis (Simulasi Promo Diskon Harga & Biaya Registrasi Runner-Up)")
     lines.append("")
     lines.append(f"- **Target Alternatif:** {what_if_res['target_kode']} — {what_if_res['nama_alternatif']}")
     for ch in what_if_res["changes"]:
@@ -570,12 +570,15 @@ def main() -> int:
 
     # 5. Pengujian Decision Analysis (What-If, Sensitivity/Scenario, Goal Seeking)
     runner_up = saw_engine["rankings"][1]
-    discounted_price = round(runner_up["c1_harga_bulanan"] * 0.85, -3)
+    promo_changes = {
+        "c1_harga_bulanan": 197000.0,
+        "c5_biaya_registrasi": 50000.0,
+    }
     what_if_res = run_what_if_analysis(
         alternatives=alternatives,
         weights=ahp_engine["weights"],
         target_kode=runner_up["kode"],
-        changes={"c1_harga_bulanan": discounted_price},
+        changes=promo_changes,
     )
     scenarios_res = run_all_scenarios(alternatives, ahp_engine["weights"])
     goal_cost_res = run_goal_seeking(
@@ -593,7 +596,10 @@ def main() -> int:
 
     print("")
     print("[5] Pengujian Decision Analysis:")
-    print(f"    -> What-If ({runner_up['kode']} diskon 15% ke {format_rp(discounted_price)}):")
+    print(
+        f"    -> What-If ({runner_up['kode']} promo C1->{format_rp(promo_changes['c1_harga_bulanan'])}, "
+        f"C5->{format_rp(promo_changes['c5_biaya_registrasi'])}):"
+    )
     print(
         f"       Rank #{what_if_res['before']['rank']} ({what_if_res['before']['preference_score']:.4f}) "
         f"-> Rank #{what_if_res['after']['rank']} ({what_if_res['after']['preference_score']:.4f})"

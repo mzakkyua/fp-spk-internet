@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.database import (
@@ -49,6 +50,7 @@ from backend.madm_engine import (
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_INDEX = ROOT_DIR / "frontend" / "index.html"
+FRONTEND_STATIC_DIR = ROOT_DIR / "frontend" / "static"
 
 
 # ==============================================================================
@@ -73,11 +75,14 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type"],
 )
+
+if FRONTEND_STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(FRONTEND_STATIC_DIR)), name="static")
 
 
 # ==============================================================================
@@ -85,7 +90,7 @@ app.add_middleware(
 # ==============================================================================
 
 class AlternativeCreate(BaseModel):
-    kode: str = Field(..., min_length=1, max_length=20)
+    kode: str = Field(..., min_length=1, max_length=20, pattern=r"^[A-Za-z0-9_-]{1,20}$")
     nama_alternatif: str = Field(..., min_length=2, max_length=120)
     provider: str = Field(..., min_length=2, max_length=60)
     c1_harga_bulanan: float = Field(..., gt=0)
@@ -261,7 +266,10 @@ async def api_import_csv(request: Request) -> Dict[str, Any]:
 
 @app.post("/api/alternatives/reset")
 def api_reset_alternatives() -> Dict[str, Any]:
-    total = reset_alternatives_from_csv()
+    try:
+        total = reset_alternatives_from_csv()
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {
         "status": "success",
         "total": total,
@@ -350,7 +358,7 @@ def api_get_ahp() -> Dict[str, Any]:
 def api_calculate_ahp(payload: AhpMatrixPayload) -> Dict[str, Any]:
     """Hitung preview bobot AHP & uji konsistensi (tanpa menyimpan ke SQLite)."""
     try:
-        return calculate_ahp(payload.pairwise_matrix)
+        return calculate_ahp(payload.pairwise_matrix, expected_n=len(CRITERIA))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -362,7 +370,7 @@ def api_save_ahp(payload: AhpMatrixPayload):
     Menolak penyimpanan (HTTP 400) apabila CR > 0.10 (TIDAK KONSISTEN).
     """
     try:
-        ahp_res = calculate_ahp(payload.pairwise_matrix)
+        ahp_res = calculate_ahp(payload.pairwise_matrix, expected_n=len(CRITERIA))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -457,8 +465,11 @@ def api_sensitivity(payload: SensitivityPayload) -> Dict[str, Any]:
 def api_all_scenarios() -> Dict[str, Any]:
     alternatives = list_alternatives()
     cfg = get_ahp_config()
-    ahp_res = calculate_ahp(cfg["pairwise_matrix"])
-    results = run_all_scenarios(alternatives, baseline_weights=ahp_res["weights"])
+    ahp_res = calculate_ahp(cfg["pairwise_matrix"], expected_n=len(CRITERIA))
+    try:
+        results = run_all_scenarios(alternatives, baseline_weights=ahp_res["weights"])
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {
         "baseline_weights": ahp_res["weights_dict"],
         "scenarios": results,

@@ -226,12 +226,13 @@
 | Mode Kecepatan Tinggi / WFH | `0.18, 0.22, 0.48, 0.05, 0.07` | A50 — Indosat HiFi 300 Mbps | 0.8191 | Tidak | 0.2881 | Konsistensi lemah |
 | Mode Jangkauan Luas & TV Keluarga | `0.20, 0.25, 0.20, 0.30, 0.05` | A30 — CBN Fiber 300 Mbps | 0.7429 | Ya | 0.2732 | Konsistensi lemah |
 
-### 4.2 What-If Analysis (Simulasi Diskon Harga Bulanan Runner-Up)
+### 4.2 What-If Analysis (Simulasi Promo Diskon Harga & Biaya Registrasi Runner-Up)
 
 - **Target Alternatif:** A31 — ICONNET 20 Mbps
-- **Perubahan C1 (Harga Bulanan):** `219,000.00` $\rightarrow$ `186,000.00` (-33,000.00)
-- **Hasil:** Skor berubah dari `0.6761` (Rank #2) menjadi `0.6761` (Rank #2), selisih `+0.0000`.
-- **Kesimpulan:** Setelah perubahan kriteria pada ICONNET 20 Mbps (A31), skor preferensi SAW berubah dari 0.6761 menjadi 0.6761 (selisih +0.0000) dan posisi peringkat tetap di Peringkat #2. Peringkat #1 saat ini adalah Indosat HiFi 300 Mbps (A50) dengan skor 0.6787.
+- **Perubahan C1 (Harga Bulanan):** `219,000.00` $\rightarrow$ `197,000.00` (-22,000.00)
+- **Perubahan C5 (Biaya Registrasi):** `250,000.00` $\rightarrow$ `50,000.00` (-200,000.00)
+- **Hasil:** Skor berubah dari `0.6761` (Rank #2) menjadi `0.7407` (Rank #1), selisih `+0.0646`.
+- **Kesimpulan:** Setelah perubahan kriteria pada ICONNET 20 Mbps (A31), skor preferensi SAW berubah dari 0.6761 menjadi 0.7407 (selisih +0.0646) dan posisi peringkat naik 1 posisi (Peringkat #2 -> #1). Peringkat #1 saat ini adalah ICONNET 20 Mbps (A31) dengan skor 0.7407.
 
 ### 4.3 Goal Seeking (Pencarian Target Input Runner-Up Menyalip Peringkat #1)
 

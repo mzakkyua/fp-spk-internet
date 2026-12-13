@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from backend.madm_engine import (
+    CRITERIA,
     DEFAULT_AHP_MATRIX,
     calculate_ahp,
     validate_alternatives,
@@ -113,6 +114,14 @@ def load_csv_file(csv_path: Path = DEFAULT_CSV_PATH) -> List[Dict[str, Any]]:
     return parse_csv_content(csv_path.read_text(encoding="utf-8"))
 
 
+def _csv_safe_text(val: Any) -> str:
+    """Mencegah CSV formula injection pada aplikasi spreadsheet."""
+    text = str(val)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
 def export_alternatives_to_csv(alternatives: List[Dict[str, Any]]) -> str:
     """Mengonversi daftar alternatif menjadi string CSV rapi."""
     buf = io.StringIO()
@@ -121,9 +130,9 @@ def export_alternatives_to_csv(alternatives: List[Dict[str, Any]]) -> str:
     for alt in alternatives:
         writer.writerow(
             {
-                "kode": alt["kode"],
-                "nama_alternatif": alt["nama_alternatif"],
-                "provider": alt["provider"],
+                "kode": _csv_safe_text(alt["kode"]),
+                "nama_alternatif": _csv_safe_text(alt["nama_alternatif"]),
+                "provider": _csv_safe_text(alt["provider"]),
                 "c1_harga_bulanan": int(round(alt["c1_harga_bulanan"]))
                 if float(alt["c1_harga_bulanan"]).is_integer()
                 else alt["c1_harga_bulanan"],
@@ -451,7 +460,7 @@ def save_ahp_config(
     Memvalidasi konsistensi AHP (CR <= 0.10) dan menyimpan matriks ke SQLite.
     Menolak keras jika CR > 0.10 sesuai aturan GEMINI.md.
     """
-    ahp_result = calculate_ahp(pairwise_matrix)
+    ahp_result = calculate_ahp(pairwise_matrix, expected_n=len(CRITERIA))
     if not ahp_result["is_consistent"]:
         raise ValueError(ahp_result["message"])
 

@@ -16,11 +16,11 @@
 
 ## 2. Acuan Akademik Terkunci (Siregar & Wulandari, 2021)
 
-- **Sitasi Utama Kriteria & Matriks AHP:**
-  Siregar, G. Y. K. S., & Wulandari, I. A. (2021). Penentuan provider internet tepat di lingkungan pemukiman padat penduduk menggunakan Analytical Hierarchy Process. *Jurnal Ilmu Komputer dan Informatika (JIKI)*, 2(2), 177–186.
-- **Sitasi Pendukung SAW ISP Rumah:**
-  - Kurnialensya, T., & Siswanto, E. (2025). Penerapan metode SAW (Simple Additive Weight) dalam sistem pendukung keputusan pemilihan Internet Service Provider. *Teknik: Jurnal Ilmu Teknik dan Informatika*, 5(2), 195–207. `https://doi.org/10.51903/teknik.v5i2.1053`
-  - Rahmadan, R. A., Akmal, D. T., Hasibuan, B. W., & Siregar, K. A. S. (2026). Sistem pendukung keputusan pemilihan penyedia jasa (ISP) WiFi rumah menggunakan metode (SAW). *Komprehensif*.
+- **Sitasi Utama Kriteria & Matriks AHP (PDF asli di `references/`):**
+  Siregar, G. Y. K. S., & Wulandari, I. A. (2021). Penentuan provider internet tepat di lingkungan pemukiman padat penduduk menggunakan Analytical Hierarchy Process. *Jurnal Ilmu Komputer dan Informatika (JIKI)*, 2(2), 177–186. `https://doi.org/10.24127/jiki.v2i2.1708`
+- **Sitasi Pendukung SAW ISP Rumah (PDF asli di `references/`):**
+  - Kurnialensya, T. (2025). Penerapan metode SAW (Simple Additive Weight) dalam sistem pendukung keputusan pemilihan Internet Service Provider. *Teknik: Jurnal Ilmu Teknik dan Informatika*, 5(2), 195–207. `https://doi.org/10.51903/teknik.v5i2.1053`
+  - Rahmadan, R. A., Akmal, D. T., Hasibuan, B. W., & Siregar, K. A. S. (2026). Sistem pendukung keputusan pemilihan penyedia jasa (ISP) Wifi rumah menggunakan metode (SAW). *Jurnal Komprehensif*, 4(2), 13–21. `https://ejournal.edutechjaya.com/index.php/komprehensif`
 - **5 Kriteria Terkunci (2 Cost, 3 Benefit):**
   - `C1` (`c1_harga_bulanan`): Harga Bulanan | **Cost** | Rupiah/bulan (Rp) | Bobot `0.33435`
   - `C2` (`c2_area`): Area yang Didukung | **Benefit** | Skor Cakupan Wilayah (1–100) | Bobot `0.29655`
@@ -43,7 +43,7 @@
 | `backend/madm_engine.py` | Subsistem Manajemen Model: AHP, SAW, What-If, Sensitivity/Scenario (4 preset + custom + Spearman's $\rho$), dan Goal Seeking (menangani Rezim 1 & Rezim 2 global min/max + verifikasi aktual). |
 | `backend/database.py` | Subsistem Manajemen Data: koneksi SQLite, seeding otomatis, CRUD alternatif, Import/Export/Reset CSV, simpan/reset konfigurasi AHP (tolak jika `CR > 0.10`). |
 | `backend/main.py` | FastAPI REST API lengkap (`/`, `/api/health`, `/api/criteria`, CRUD `/api/alternatives`, CSV import/export/reset, `/api/ahp*`, `/api/saw`, `/api/analysis/*`) + peringatan `< 45` data. |
-| `frontend/index.html` | UI Web modern responsif (Tailwind CSS CDN + Chart.js CDN + Vanilla JS ES6+) dengan **5 Tab** (Dashboard, Data Alternatif, Kriteria & Bobot AHP, Audit Perhitungan Manual, Simulasi Decision Analysis) dan **4 grafik Chart.js**. |
+| `frontend/index.html` & `frontend/static/` | UI Web Executive/SaaS 100% Offline-Safe (Sidebar collapsible, Mode Presentasi tombol `P`, CSS lokal `app.css`, JS modular `app.js`, Chart.js v4.4.4 lokal `vendor/chart.umd.min.js`) dengan **5 Modul** dan **4 grafik Chart.js** berlabel angka langsung. |
 | `scripts/verify_calculations.py` | Verifikasi matematis independen vs engine & generator `data/audit_hasil_manual.md`. |
 | `scripts/test_scenarios.py` | Pengujian 4 skenario end-to-end terhadap server Uvicorn live + sinkronisasi API vs engine (`0.00e+00`). |
 | `scripts/run_qa_audit.py` | Audit QA otomatis penuh (19 cek dengan FastAPI `TestClient` + cross-check dokumen 4 desimal + cek 90/90 DOM ID & 15/15 fetch route) & generator `data/qa_report.md`. |
@@ -78,7 +78,7 @@
 
 ## 5. Environment & Perintah Cepat
 
-- **Virtual Environment:** `./venv/bin/python` (Python 3.12.3; sudah terinstal `fastapi`, `uvicorn`, `pandas`, `numpy`, `httpx2` untuk FastAPI `TestClient`).
+- **Virtual Environment:** `./venv/bin/python` (Python 3.12.3; dependensi tercantum di `requirements.txt`: `fastapi`, `uvicorn`, `numpy`, `httpx` untuk FastAPI `TestClient`).
 - **Jalankan Aplikasi Web:**
   ```bash
   ./venv/bin/uvicorn backend.main:app --reload --port 8000

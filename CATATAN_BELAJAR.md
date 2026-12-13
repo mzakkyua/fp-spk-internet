@@ -44,8 +44,8 @@ Kita tidak mengarang kriteria sendiri. Semua kriteria dan matriks perbandingan d
 
 | Kode | Nama Kriteria | Tipe | Satuan | Bobot AHP Default | Artinya secara gampang |
 |:---:|:---|:---:|:---|---:|:---|
-| **C1** | Harga Bulanan | `Cost` | Rupiah/bulan | **33,44%** (`0.33435`) | Paling penting! Pengeluaran rutin tiap bulan. |
-| **C2** | Area yang Didukung | `Benefit` | Skor 1–100 | **29,66%** (`0.29655`) | Seberapa luas jaringan kabelnya di pemukiman. |
+| **C1** | Harga Bulanan | `Cost` | Rupiah/bulan | **33,43%** (`0.33435`) | Paling penting! Pengeluaran rutin tiap bulan. |
+| **C2** | Area yang Didukung | `Benefit` | Skor 1–100 | **29,65%** (`0.29655`) | Seberapa luas jaringan kabelnya di pemukiman. |
 | **C3** | Kecepatan Internet | `Benefit` | Mbps | **21,63%** (`0.21628`) | Kencangnya internet buat WFH, gaming, streaming. |
 | **C4** | Ketersediaan TV Kabel | `Benefit` | Skor 1–100 | **7,20%** (`0.07202`) | Kelengkapan paket hiburan TV kabel/IPTV. |
 | **C5** | Biaya Registrasi | `Cost` | Rupiah | **8,08%** (`0.08080`) | Biaya pasang/aktivasi di awal pendaftaran. |
@@ -121,7 +121,7 @@ Arsitektur aplikasi kita dirancang **persis mengikuti teori 3 Subsistem SPK** da
 | `backend/database.py` | **Subsistem Manajemen Data:** Kode untuk baca/tambah/edit/hapus (CRUD) data di SQLite, Import/Export CSV, Reset data, dan simpan matriks AHP. |
 | `backend/madm_engine.py` | **Subsistem Manajemen Model:** "Otak matematika" proyek—berisi rumus AHP, uji CR, SAW, *What-If*, *Sensitivity + Spearman's Rho*, dan *Goal Seeking*. |
 | `backend/main.py` | **Server Web / REST API (FastAPI):** Jembatan yang menghubungkan halaman web (frontend) dengan database dan otak matematika. |
-| `frontend/index.html` | **Subsistem Antarmuka Pengguna (UI):** Seluruh tampilan web modern (HTML + Tailwind CSS + JavaScript + 4 grafik Chart.js) dengan **5 Tab**. |
+| `frontend/index.html` & `frontend/static/` | **Subsistem Antarmuka Pengguna (UI):** Dashboard Executive/SaaS (Sidebar collapsible, Mode Presentasi tombol `P`, CSS lokal, `app.js`, dan `chart.umd.min.js` lokal — **100% aman offline tanpa internet**). |
 | `scripts/verify_calculations.py` | Skrip pengecek otomatis: membandingkan rumus manual vs kode engine (hasilnya cocok 100%, selisih `0.0000`) + bikin file `data/audit_hasil_manual.md`. |
 | `scripts/test_scenarios.py` | Skrip yang mengetes 4 skenario uji ke server web sungguhan. |
 | `scripts/run_qa_audit.py` | Skrip Quality Assurance otomatis (19 tes penuh: data, rumus, API, frontend, dokumen) → menghasilkan `data/qa_report.md` (**19/19 PASS**). |
@@ -157,8 +157,8 @@ Lalu buka browser ke: **`http://localhost:8000`**
    - **Tunjukkan:** 5 kriteria terkunci + matriks perbandingan 5×5 interaktif.
    - **Trik demo yang disukai dosen:**
      1. Tunjukkan dulu kondisi default: klik **Hitung & Uji Konsistensi** → muncul hijau **`CR = 0.0631 <= 0.10 (KONSISTEN)`**.
-     2. Coba ubah satu/dua angka matriks secara ekstrem biar jadi kontradiktif (misal C1 vs C2 = `9`, C2 vs C3 = `9`, tapi C1 vs C3 = `1/9`) → klik **Hitung & Uji Konsistensi** → muncul merah **`TIDAK KONSISTEN (CR > 0.10)`** dan tombol simpan **terkunci/ditolak**!
-     3. Klik **Reset Default Siregar & Wulandari (2021)** supaya kembali normal.
+     2. Klik tombol **Demo Matriks Tidak Konsisten** (atau ubah angka secara ekstrem) → otomatis muncul kotak merah **`TIDAK KONSISTEN (CR > 0,10)`**, tabel bobot ikut terbarui, dan tombol simpan **terkunci/ditolak**!
+     3. Klik **Reset Default Jurnal (2021)** supaya kembali normal.
    - **Yang diucapkan:** *"Kalau segitiga atas diubah, nilai kebalikannya di segitiga bawah otomatis terisi. Sistem juga langsung menguji konsistensi CR; kalau tidak konsisten di atas 0,10, bobot tidak boleh disimpan."*
 
 4. **Tab 4 — Audit Perhitungan Manual**
@@ -178,21 +178,24 @@ Lalu buka browser ke: **`http://localhost:8000`**
    *Jawaban singkat:* Karena kelebihannya saling melengkapi. **AHP** kuat untuk menentukan bobot kriteria secara objektif lewat perbandingan berpasangan sekaligus menguji konsistensi penilaian ($\text{CR} \le 0,10$). Sedangkan **SAW** kuat dan transparan untuk meranking banyak alternatif (50 paket) dengan cepat dan mudah diaudit manual. Kalau 50 alternatif diranking pakai AHP murni, matriksnya jadi $50 \times 50$ (1.225 perbandingan per kriteria) yang tidak praktis.
 
 2. **"Dari mana dapat 5 kriteria dan angka matriks AHP-nya? Mengarang sendiri?"**  
-   *Jawaban singkat:* Tidak, Pak/Bu. Lima kriteria (`C1`–`C5`) beserta matriks perbandingan berpasangan default-nya mengacu langsung pada jurnal **Siregar & Wulandari (2021)** tentang pemilihan provider internet di pemukiman padat penduduk. Dan aplikasi SAW untuk domain ISP rumah juga didukung jurnal **Kurnialensya & Siswanto (2025)** serta **Rahmadan et al. (2026)**.
+   *Jawaban singkat:* Tidak, Pak/Bu. Lima kriteria (`C1`–`C5`) beserta matriks perbandingan berpasangan default-nya mengacu langsung pada Tabel 2 jurnal **Siregar & Wulandari (2021)** (*JIKI*, Vol. 2 No. 2, DOI: `10.24127/jiki.v2i2.1708`, berkas PDF asli tersimpan di `references/`). Penerapan metode SAW pada domain pemilihan ISP rumah juga didukung jurnal **Kurnialensya (2025)** (*Teknik*, Vol. 5 No. 2, DOI: `10.51903/teknik.v5i2.1053`) dan **Rahmadan et al. (2026)** (*Jurnal Komprehensif*, Vol. 4 No. 2, hal. 13–21).
 
-3. **"Apa maksudnya CR (Consistency Ratio) harus $\le 0,10$?"**  
+3. **"Di jurnal Siregar & Wulandari (2021) nilai CR-nya 0,0794, kenapa di aplikasi kalian 0,0631?"**  
+   *Jawaban singkat:* Bagus sekali jika ditanyakan! Vektor bobot $W = [0.33435, 0.29655, 0.21628, 0.07202, 0.08080]$ **100% identik** dengan Tabel 4 jurnal. Bedanya hanya di rumus aproksimasi $\lambda_{\text{maks}}$: di hal. 181 jurnal mereka memakai *dot product* jumlah kolom $\times$ bobot ($\lambda_{\text{maks}} = 5.35569 \rightarrow \text{CR} = 0.0794$), sedangkan aplikasi kami mengikuti prosedur resmi materi kuliah (`03-06-MCDM.pdf`), yakni *Weighted Sum* ($\text{WS} = A \times W$) dan rata-rata *Consistency Vector* ($\lambda_{\text{maks}} = 5.2825 \rightarrow \text{CR} = 0.0631$). Keduanya sama-sama konsisten ($\le 0,10$).
+
+4. **"Apa maksudnya CR (Consistency Ratio) harus $\le 0,10$?"**  
    *Jawaban singkat:* CR mengukur tingkat konsistensi logika saat membandingkan kriteria. Misalnya kalau A > B dan B > C, seharusnya A > C. Menurut Saaty (1980), batas toleransi ketidakkonsistenan manusia adalah 10% (`0,10`). Di sistem kami CR default-nya `0,0631` (konsisten), dan kalau pengguna memasukkan matriks dengan `CR > 0,10`, sistem otomatis menolak menyimpannya.
 
-4. **"Kenapa Biaya Registrasi (C5) di data tidak ada yang Rp 0 padahal kadang ada promo gratis pasang?"**  
+5. **"Kenapa Biaya Registrasi (C5) di data tidak ada yang Rp 0 padahal kadang ada promo gratis pasang?"**  
    *Jawaban singkat:* Karena C5 adalah kriteria **Cost** di metode SAW yang memakai rumus $r_{ij} = \min(x) / x_{ij}$. Jika ada satu paket bernilai `0`, maka nilai $\min = 0$, sehingga terjadi pembagian `0/0` (error) untuk paket tersebut dan `0/x = 0` untuk seluruh 49 paket lainnya. Jadi promo bebas instalasi kami representasikan dengan biaya administrasi minimal realistis sebesar `Rp 50.000`.
 
-5. **"Apa itu *Rank Reversal* dan *Spearman's Rho* ($\rho$) di Tab Simulasi?"**  
+6. **"Apa itu *Rank Reversal* dan *Spearman's Rho* ($\rho$) di Tab Simulasi?"**  
    *Jawaban singkat:* ***Rank Reversal*** adalah kejadian berubahnya urutan peringkat (misal juara #1 berganti dari `A50` ke `A31`) saat bobot preferensi diubah. Sedangkan ***Spearman's Rho* ($\rho$)** adalah angka korelasi antara `-1` sampai `+1` yang mengukur seberapa mirip urutan peringkat skenario baru dibanding Baseline. Semakin mendekati `1`, peringkatnya makin stabil; kalau nilainya sedang/rendah (misal `0.5365` di Mode Hemat Biaya), artinya bobot preferensi sangat berpengaruh terhadap keputusan.
 
-6. **"Bagaimana kalian memastikan hitungan di aplikasi web sama dengan hitungan manual?"**  
+7. **"Bagaimana kalian memastikan hitungan di aplikasi web sama dengan hitungan manual?"**  
    *Jawaban singkat:* Kami buat skrip verifikasi independen (`scripts/verify_calculations.py`) dan audit otomatis (`scripts/run_qa_audit.py`) yang membandingkan rumus manual, engine Python, REST API, dan tabel laporan. Selisihnya `0.0000` (identik hingga 4 angka di belakang koma), dan seluruh langkah hitungnya juga tampil transparan di Tab 4 (*Audit Perhitungan Manual*).
 
-7. **"Bedanya *What-If Analysis*, *Sensitivity Analysis*, dan *Goal Seeking* apa?"**  
+8. **"Bedanya *What-If Analysis*, *Sensitivity Analysis*, dan *Goal Seeking* apa?"**  
    *Jawaban singkat:*
    - **What-If:** Ubah **data paketnya** (misal harga/speed paket A31 didiskon) → lihat hasil peringkatnya berubah jadi apa.
    - **Sensitivity / Scenario:** Ubah **bobot kriterianya** (misal jadi Mode Hemat Biaya atau WFH) → lihat seberapa sensitif peringkat terhadap perubahan prioritas pengguna.

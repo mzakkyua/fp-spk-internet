@@ -349,11 +349,18 @@ def run_all_tests() -> Dict[str, Any]:
         http_request("POST", "/api/alternatives/reset")
         http_request("POST", "/api/ahp/reset")
 
-        # Uji UI HTML & DOM IDs
+        # Uji UI HTML, aset statis lokal (100% offline-safe), & DOM IDs (HTML + static/app.js)
         _, html_resp = http_request("GET", "/")
         assert "SPK Pemilihan Provider Internet Rumah" in html_resp
+        _, css_resp = http_request("GET", "/static/app.css")
+        _, js_resp = http_request("GET", "/static/app.js")
+        _, chart_resp = http_request("GET", "/static/vendor/chart.umd.min.js")
+        assert len(css_resp) > 1000 and len(js_resp) > 1000 and len(chart_resp) > 50000
+        for asset_name, content in (("index.html", html_resp), ("app.css", css_resp), ("app.js", js_resp)):
+            assert not re.search(r"https?://", content), f"External CDN/URL terdeteksi di {asset_name}!"
+
         dom_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html_resp))
-        js_ids = set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', html_resp))
+        js_ids = set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', js_resp))
         missing = js_ids - dom_ids
         assert not missing, f"Missing DOM IDs: {missing}"
         for tab_id in ("tab-dashboard", "tab-data", "tab-ahp", "tab-audit", "tab-analysis"):
@@ -363,6 +370,7 @@ def run_all_tests() -> Dict[str, Any]:
             f"\n[QA END-TO-END CHECKS]\n"
             f"  - Penolakan AHP tidak konsisten (CR={resp_bad['ahp']['cr']:.4f} > 0.10 -> HTTP 400) [PASS]\n"
             f"  - CRUD Alternatives + Export/Import/Reset CSV (50 data)                             [PASS]\n"
+            f"  - Offline-Safe Static Assets (/static/app.css, app.js, chart.umd.min.js, 0 CDN)     [PASS]\n"
             f"  - Frontend 5 Tab & {len(js_ids)}/{len(js_ids)} getElementById DOM integrity          [PASS]"
         )
         report["qa"] = {

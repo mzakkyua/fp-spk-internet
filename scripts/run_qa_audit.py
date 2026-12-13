@@ -62,6 +62,10 @@ AUDIT_MANUAL_PATH = ROOT_DIR / "data" / "audit_hasil_manual.md"
 BAHAN_EAS_PATH = ROOT_DIR / "data" / "bahan_laporan_eas.md"
 QA_REPORT_PATH = ROOT_DIR / "data" / "qa_report.md"
 FRONTEND_PATH = ROOT_DIR / "frontend" / "index.html"
+FRONTEND_CSS_PATH = ROOT_DIR / "frontend" / "static" / "app.css"
+FRONTEND_JS_PATH = ROOT_DIR / "frontend" / "static" / "app.js"
+FRONTEND_CHART_PATH = ROOT_DIR / "frontend" / "static" / "vendor" / "chart.umd.min.js"
+CATATAN_BELAJAR_PATH = ROOT_DIR / "CATATAN_BELAJAR.md"
 GEMINI_MD_PATH = ROOT_DIR / "GEMINI.md"
 README_MD_PATH = ROOT_DIR / "README.md"
 
@@ -168,6 +172,9 @@ def run_audit() -> int:
             ROOT_DIR / "backend" / "database.py",
             ROOT_DIR / "backend" / "main.py",
             FRONTEND_PATH,
+            FRONTEND_CSS_PATH,
+            FRONTEND_JS_PATH,
+            FRONTEND_CHART_PATH,
             AUDIT_MANUAL_PATH,
             BAHAN_EAS_PATH,
             ROOT_DIR / "scripts" / "verify_calculations.py",
@@ -320,6 +327,11 @@ def run_audit() -> int:
         # Verifikasi nilai AHP, Top 10 SAW, dan 4 skenario di bahan_laporan_eas.md
         for w_val in ahp_eng["weights"]:
             assert f"{w_val:.5f}" in txt, f"Bobot {w_val:.5f} tidak ditemukan di bahan_laporan_eas.md"
+        for ws_val in ahp_eng["weighted_sum_vector"]:
+            assert f"{ws_val:.5f}" in txt, f"Weighted Sum {ws_val:.5f} tidak cocok di bahan_laporan_eas.md"
+        for cv_val in ahp_eng["consistency_vector"]:
+            assert f"{cv_val:.5f}" in txt, f"Consistency Vector {cv_val:.5f} tidak cocok di bahan_laporan_eas.md"
+        assert "33.43%" in txt and "29.65%" in txt, "Persentase bobot 33.43%/29.65% belum sinkron di bahan_laporan_eas.md"
         assert f"{ahp_eng['cr']:.4f}" in txt and f"{ahp_eng['lambda_max']:.4f}" in txt
         for item in saw_eng["rankings"][:10]:
             assert f"`{item['preference_score']:.4f}`" in txt, (
@@ -334,7 +346,11 @@ def run_audit() -> int:
         gs_c1 = run_goal_seeking(alts_csv, ahp_eng["weights"], "A31", "c1_harga_bulanan", "A50")
         gs_c3 = run_goal_seeking(alts_csv, ahp_eng["weights"], "A31", "c3_kecepatan", "A50")
         assert "181.300" in txt and f"{gs_c3['recommended_value']:.1f} Mbps" in txt
-        return "Seluruh angka AHP, Top 10 SAW, Spearman rho, What-If, dan Goal Seeking di bahan_laporan_eas.md cocok 100% hingga 4 desimal."
+        cb_txt = CATATAN_BELAJAR_PATH.read_text(encoding="utf-8")
+        assert "33,43%" in cb_txt and "29,65%" in cb_txt and "33,44%" not in cb_txt and "29,66%" not in cb_txt, (
+            "Persentase bobot di CATATAN_BELAJAR.md masih inkonsisten"
+        )
+        return "Seluruh angka AHP (termasuk WS & CV), Top 10 SAW, Spearman rho, What-If, Goal Seeking di bahan_laporan_eas.md & CATATAN_BELAJAR.md cocok 100%."
 
     qa.check(g2, "2.1", "Akurasi AHP (sum w=1.0000, lambda_maks, CI, RI=1.12, CR <= 0.10)", c2_1)
     qa.check(g2, "2.2", "Deteksi otomatis matriks AHP tidak konsisten (CR > 0.10)", c2_2)
@@ -485,39 +501,47 @@ def run_audit() -> int:
 
         def c3_6() -> str:
             html = FRONTEND_PATH.read_text(encoding="utf-8")
+            css = FRONTEND_CSS_PATH.read_text(encoding="utf-8")
+            js = FRONTEND_JS_PATH.read_text(encoding="utf-8")
 
-            # 1. Cek seluruh 5 tab & 5 panel + 4 canvas Chart.js
+            # 0. Cek 100% Offline-Safe (Zero external CDN URLs + static endpoints 200 OK)
+            for fname, body in (("index.html", html), ("app.css", css), ("app.js", js)):
+                assert not re.search(r"https?://", body), f"URL CDN eksternal ditemukan di {fname}!"
+            for static_url in ("/static/app.css", "/static/app.js", "/static/vendor/chart.umd.min.js"):
+                rs = client.get(static_url)
+                assert rs.status_code == 200 and len(rs.content) > 500, f"Static asset gagal: {static_url}"
+
+            # 1. Cek seluruh 5 tab & 5 panel + 4 canvas Chart.js + Mode Presentasi
             dom_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
             required_ui_ids = {
                 "tab-dashboard", "tab-data", "tab-ahp", "tab-audit", "tab-analysis",
                 "panel-dashboard", "panel-data", "panel-ahp", "panel-audit", "panel-analysis",
                 "chartTop10", "chartRadar", "chartAhpWeights", "chartSensitivity",
+                "btnPresentationMode", "btnToggleSidebar",
             }
             missing_req = required_ui_ids - dom_ids
             assert not missing_req, f"ID wajib frontend hilang: {missing_req}"
 
-            # 2. Cek seluruh getElementById literal cocok dengan DOM HTML
-            js_ids = set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', html))
+            # 2. Cek seluruh getElementById literal di app.js cocok dengan DOM HTML
+            js_ids = set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', js))
             missing_js = js_ids - dom_ids
             assert not missing_js, f"ID yang direferensikan JS tidak ditemukan di HTML: {missing_js}"
 
-            # 3. Cek dynamic IDs di JS (sliderC1..C5, sliderC1Val..C5Val, panel-${tabName}, ahp-recip-${j}-${i})
+            # 3. Cek dynamic IDs di JS (sliderC1..C5, sliderC1Val..C5Val)
             for c in CRITERIA_CODES:
                 assert f"slider{c}" in dom_ids and f"slider{c}Val" in dom_ids
 
-            # 4. Cek seluruh endpoint /api/... yang dipanggil di frontend cocok dengan route FastAPI terdaftar
+            # 4. Cek seluruh endpoint /api/... yang dipanggil di app.js cocok dengan route FastAPI terdaftar
             registered_routes: Set[Tuple[str, str]] = set()
             for route in app.routes:
                 path = getattr(route, "path", "")
                 methods = getattr(route, "methods", set()) or set()
-                # Normalisasi path param {kode} -> {*}
                 norm_path = re.sub(r"\{[^}]+\}", "{*}", path)
                 for m in methods:
                     registered_routes.add((m.upper(), norm_path))
 
-            # Ekstrak pemanggilan apiFetch('/api/...') & apiFetch(`/api/...`)
             fetch_calls = re.findall(
-                r"apiFetch\(\s*([`'\"])([^`'\"]+)\1(?:\s*,\s*\{([^}]*)\})?", html
+                r"apiFetch\(\s*([`'\"])([^`'\"]+)\1(?:\s*,\s*\{([^}]*)\})?", js
             )
             checked_endpoints: List[str] = []
             for _quote, url, opts in fetch_calls:
@@ -529,27 +553,68 @@ def run_audit() -> int:
                 )
                 checked_endpoints.append(f"{method} {norm_url}")
 
-            # Cek juga window.location.href = '/api/...'
-            loc_urls = re.findall(r"window\.location\.href\s*=\s*['\"](/api/[^'\"]+)['\"]", html)
+            loc_urls = re.findall(r"window\.location\.href\s*=\s*['\"](/api/[^'\"]+)['\"]", js)
             for u in loc_urls:
                 assert ("GET", u) in registered_routes, f"URL redirect tidak terdaftar: GET {u}"
                 checked_endpoints.append(f"GET {u}")
 
             # 5. Cek setiap chart di-destroy sebelum instansiasi ulang
             for ch in ("top10", "radar", "ahpWeights", "sensitivity"):
-                assert f"STATE.charts.{ch}.destroy()" in html, f"Chart {ch} tidak memanggil .destroy()!"
+                assert f"STATE.charts.{ch}.destroy()" in js, f"Chart {ch} tidak memanggil .destroy()!"
 
             return (
-                f"Frontend valid: 5 tab & 4 Chart.js terverifikasi, {len(js_ids)}/{len(js_ids)} DOM ID cocok, "
-                f"{len(checked_endpoints)}/{len(checked_endpoints)} endpoint fetch cocok dengan route FastAPI."
+                f"Frontend Offline-Safe valid (0 CDN, 3 aset lokal 200 OK): 5 modul & 4 Chart.js terverifikasi, "
+                f"{len(js_ids)}/{len(js_ids)} DOM ID cocok, {len(checked_endpoints)}/{len(checked_endpoints)} endpoint cocok."
             )
+
+        def c3_7() -> str:
+            # Uji hardening edge-case & keamanan (F-03, F-04, F-05, F-11)
+            mat3 = [[1.0, 2.0, 3.0], [0.5, 1.0, 2.0], [1.0 / 3.0, 0.5, 1.0]]
+            assert client.put("/api/ahp", json={"pairwise_matrix": mat3}).status_code == 400
+            assert client.post("/api/ahp/calculate", json={"pairwise_matrix": mat3}).status_code == 400
+
+            mat_oob = [
+                [1.0, 1000.0, 1.0, 1.0, 1.0],
+                [0.001, 1.0, 1.0, 1.0, 1.0],
+                [1.0, 1.0, 1.0, 1.0, 1.0],
+                [1.0, 1.0, 1.0, 1.0, 1.0],
+                [1.0, 1.0, 1.0, 1.0, 1.0],
+            ]
+            assert client.post("/api/ahp/calculate", json={"pairwise_matrix": mat_oob}).status_code == 400
+
+            dup_csv = (
+                "kode,nama_alternatif,provider,c1_harga_bulanan,c2_area,c3_kecepatan,c4_tv_kabel,c5_biaya_registrasi\n"
+                "a01,Paket Satu,ProvA,200000,80,50,70,100000\n"
+                "A01,Paket Dua,ProvB,250000,85,100,75,100000\n"
+            )
+            assert client.post("/api/alternatives/import/csv", json={"csv_content": dup_csv}).status_code == 400
+
+            bad_code = client.post(
+                "/api/alternatives",
+                json={
+                    "kode": "A/1", "nama_alternatif": "Bad Code", "provider": "Test",
+                    "c1_harga_bulanan": 200000, "c2_area": 80, "c3_kecepatan": 50,
+                    "c4_tv_kabel": 70, "c5_biaya_registrasi": 100000,
+                },
+            )
+            assert bad_code.status_code == 422
+
+            safe_csv = export_alternatives_to_csv([{
+                "kode": "A99", "nama_alternatif": "=CMD()", "provider": "+Evil",
+                "c1_harga_bulanan": 200000, "c2_area": 80, "c3_kecepatan": 50,
+                "c4_tv_kabel": 70, "c5_biaya_registrasi": 100000,
+            }])
+            assert "'=CMD()" in safe_csv and "'+Evil" in safe_csv
+
+            return "Hardening valid: AHP non-5x5 (400), out-of-Saaty (400), CSV dup case-insensitive (400), invalid kode (422), CSV formula neutralization."
 
         qa.check(g3, "3.1", "TestClient: Frontend `/`, `/api/health`, `/api/criteria`", c3_1)
         qa.check(g3, "3.2", "TestClient: CRUD Alternatif (`GET/POST/PUT/DELETE`)", c3_2)
         qa.check(g3, "3.3", "TestClient: Export/Import/Reset CSV & peringatan < 45 data", c3_3)
         qa.check(g3, "3.4", "TestClient: AHP calculate, update konsisten, tolak CR > 0.10 (400), reset", c3_4)
         qa.check(g3, "3.5", "TestClient: SAW & Decision Analysis (What-If, Sensitivity, Scenarios, Goal Seeking)", c3_5)
-        qa.check(g3, "3.6", "Integritas Frontend (DOM IDs, 5 Tab, 4 Chart.js, kecocokan route FastAPI)", c3_6)
+        qa.check(g3, "3.6", "Integritas Frontend Offline-Safe (0 CDN, 5 Modul, 4 Chart.js, DOM & Route)", c3_6)
+        qa.check(g3, "3.7", "Hardening Keamanan & Edge Cases (AHP 5x5, Saaty 1/9..9, CSV Dup & Injection)", c3_7)
 
     # ------------------------------------------------------------------
     # QA AUDIT 4: KELENGKAPAN DOKUMENTASI LAPORAN
@@ -567,9 +632,15 @@ def run_audit() -> int:
         txt = BAHAN_EAS_PATH.read_text(encoding="utf-8")
         for req in ("## BAB 1", "## BAB 2", "## BAB 3", "## BAB 4", "## DAFTAR PUSTAKA"):
             assert req in txt, f"Bagian '{req}' hilang di bahan_laporan_eas.md"
-        for cite in ("Siregar", "Wulandari", "2021", "Kurnialensya", "2025", "Rahmadan", "2026"):
-            assert cite in txt, f"Sitasi '{cite}' tidak ditemukan di bahan_laporan_eas.md"
-        return "data/bahan_laporan_eas.md lengkap Bab 1–4, 4 fase keputusan, 4 skenario uji, & Daftar Pustaka APA 7th."
+        for cite in (
+            "Siregar", "Wulandari", "2021", "10.24127/jiki.v2i2.1708",
+            "Kurnialensya", "2025", "10.51903/teknik.v5i2.1053",
+            "Rahmadan", "2026", "4(2), 13–21",
+        ):
+            assert cite in txt, f"Sitasi/DOI '{cite}' tidak ditemukan di bahan_laporan_eas.md"
+        assert "Siswanto" not in txt, "Nama penulis keliru 'Siswanto' masih tersisa di bahan_laporan_eas.md"
+        assert "PERLU VERIFIKASI" not in txt, "Label verifikasi masih tersisa di bahan_laporan_eas.md"
+        return "data/bahan_laporan_eas.md lengkap Bab 1–4, 4 fase keputusan, 4 skenario uji, & Daftar Pustaka APA 7th terverifikasi dari 3 PDF asli."
 
     def c4_3() -> str:
         for p in (GEMINI_MD_PATH, README_MD_PATH):

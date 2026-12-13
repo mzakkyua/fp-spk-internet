@@ -3,7 +3,7 @@
 **Judul Proyek:** Sistem Pendukung Keputusan (SPK) Pemilihan Provider Internet Rumah Menggunakan Metode *Analytical Hierarchy Process* (AHP) dan *Simple Additive Weighting* (SAW)  
 **Topik:** Topik 12 — Sistem Pemilihan Provider Internet Rumah  
 **Metode MADM:** Analytical Hierarchy Process (AHP) + Simple Additive Weighting (SAW)  
-**Basis Referensi Utama:** Siregar & Wulandari (2021), Kurnialensya & Siswanto (2025), Rahmadan et al. (2026)
+**Basis Referensi Utama:** Siregar & Wulandari (2021), Kurnialensya (2025), Rahmadan et al. (2026)
 
 ---
 
@@ -15,7 +15,7 @@ Kebutuhan akan konektivitas internet rumah yang cepat, stabil, dan terjangkau se
 
 Sebagaimana diidentifikasi oleh Siregar & Wulandari (2021) dan Rahmadan et al. (2026), banyaknya variasi harga langganan, cakupan wilayah, kecepatan internet, ketersediaan layanan TV kabel, serta biaya pemasangan sering menimbulkan *choice paralysis* (kebingungan dalam memilih) dan bias kognitif (*cognitive bias*)—misalnya calon pelanggan hanya tergiur harga bulanan murah tanpa mempertimbangkan cakupan area atau biaya registrasi yang tinggi. Permasalahan pemilihan provider internet rumah termasuk dalam kategori **masalah semi-terstruktur** (Gorry & Scott Morton, 1971; McLeod, 1998), karena sebagian parameter bersifat kuantitatif terukur (harga, kecepatan, biaya registrasi), sementara bobot tingkat kepentingan antarkriteria bergantung pada preferensi pengambil keputusan.
 
-Oleh karena itu, dibangun sebuah **Sistem Pendukung Keputusan (SPK)** berbasis *Multi-Attribute Decision Making* (MADM) yang mengintegrasikan metode **Analytical Hierarchy Process (AHP)** untuk menentukan bobot prioritas kriteria secara konsisten (Siregar & Wulandari, 2021) dan metode **Simple Additive Weighting (SAW)** untuk menormalisasi serta meranking 50 paket provider internet rumah secara objektif dan transparan (Kurnialensya & Siswanto, 2025; Rahmadan et al., 2026).
+Oleh karena itu, dibangun sebuah **Sistem Pendukung Keputusan (SPK)** berbasis *Multi-Attribute Decision Making* (MADM) yang mengintegrasikan metode **Analytical Hierarchy Process (AHP)** untuk menentukan bobot prioritas kriteria secara konsisten (Siregar & Wulandari, 2021) dan metode **Simple Additive Weighting (SAW)** untuk menormalisasi serta meranking 50 paket provider internet rumah secara objektif dan transparan (Kurnialensya, 2025; Rahmadan et al., 2026).
 
 ### 1.2 Penerapan Empat Fase Proses Pengambilan Keputusan
 
@@ -33,19 +33,19 @@ Mengacu pada kerangka kerja tahapan pengambilan keputusan dalam materi perkuliah
    - Menjalankan perhitungan AHP dan SAW untuk menghasilkan urutan peringkat rekomendasi dari Peringkat #1 hingga Peringkat #50.
    - Melakukan evaluasi keputusan (*Decision Analysis*) berupa **What-If Analysis**, **Sensitivity & Scenario Analysis** (beserta uji korelasi peringkat *Spearman's Rho*), dan **Goal Seeking** untuk menguji ketangguhan (*robustness*) rekomendasi sebelum keputusan ditetapkan.
 4. **Fase Implementasi (*Implementation Phase*):**
-   - Mengimplementasikan model ke dalam aplikasi web SPK interaktif (FastAPI + SQLite + Tailwind CSS + Chart.js) agar pengguna dapat mengelola data alternatif (CRUD & Import/Export CSV), menyimulasikan bobot preferensi, memverifikasi langkah hitung manual, dan mengeksekusi pemilihan paket ISP secara terukur.
+   - Mengimplementasikan model ke dalam aplikasi web SPK interaktif (FastAPI + SQLite + Executive SaaS CSS Lokal + Chart.js Lokal, 100% *offline-safe*) agar pengguna dapat mengelola data alternatif (CRUD & Import/Export CSV), menyimulasikan bobot preferensi, memverifikasi langkah hitung manual, dan mengeksekusi pemilihan paket ISP secara terukur.
 
 ### 1.3 Kriteria Penilaian & Justifikasi Literatur Ilmiah
 
-Penentuan lima kriteria penilaian dan matriks perbandingan berpasangan AHP mengacu langsung pada penelitian **Siregar & Wulandari (2021)**, serta diperkuat oleh kesesuaian domain evaluasi ISP rumah dengan metode SAW pada **Kurnialensya & Siswanto (2025)** dan **Rahmadan et al. (2026)**.
+Penentuan lima kriteria penilaian dan matriks perbandingan berpasangan AHP mengacu langsung pada penelitian **Siregar & Wulandari (2021)**, serta diperkuat oleh kesesuaian domain evaluasi ISP rumah dengan metode SAW pada **Kurnialensya (2025)** dan **Rahmadan et al. (2026)**.
 
 | Kode | Nama Kriteria | Kategori | Satuan / Skala | Justifikasi & Referensi Literatur |
 |:---:|:---|:---:|:---|:---|
-| **C1** | **Harga Bulanan** | `Cost` | Rupiah/bulan (Rp) | Faktor pengeluaran rutin utama rumah tangga; semakin kecil nilai biaya bulanan semakin menguntungkan (Siregar & Wulandari, 2021; Kurnialensya & Siswanto, 2025; Rahmadan et al., 2026). |
-| **C2** | **Area yang Didukung** | `Benefit` | Skor Cakupan Wilayah (1–100) | Menentukan ketersediaan jaringan fiber/infrastruktur ISP di lingkungan pemukiman; semakin luas jangkauan semakin mudah dipasang dan dipelihara (Siregar & Wulandari, 2021; Rahmadan et al., 2026). |
-| **C3** | **Kecepatan Internet** | `Benefit` | Mbps | Menentukan kapasitas *bandwidth* untuk WFH, belajar daring, *streaming*, dan gim daring; semakin tinggi semakin baik (Siregar & Wulandari, 2021; Kurnialensya & Siswanto, 2025; Rahmadan et al., 2026). |
+| **C1** | **Harga Bulanan** | `Cost` | Rupiah/bulan (Rp) | Faktor pengeluaran rutin utama rumah tangga; semakin kecil nilai biaya bulanan semakin menguntungkan (Siregar & Wulandari, 2021; Kurnialensya, 2025; Rahmadan et al., 2026). |
+| **C2** | **Area yang Didukung** | `Benefit` | Skor Cakupan Wilayah (1–100) | Menentukan ketersediaan jaringan fiber/infrastruktur ISP di lingkungan pemukiman; semakin luas jangkauan semakin mudah dipasang dan dipelihara (Siregar & Wulandari, 2021; Kurnialensya, 2025; Rahmadan et al., 2026). |
+| **C3** | **Kecepatan Internet** | `Benefit` | Mbps | Menentukan kapasitas *bandwidth* untuk WFH, belajar daring, *streaming*, dan gim daring; semakin tinggi semakin baik (Siregar & Wulandari, 2021; Kurnialensya, 2025; Rahmadan et al., 2026). |
 | **C4** | **Ketersediaan TV Kabel** | `Benefit` | Skor Layanan TV Kabel (1–100) | Nilai tambah layanan hiburan keluarga (*bundling* IPTV/TV kabel dan kelengkapan kanal); semakin lengkap semakin diminati rumah tangga (Siregar & Wulandari, 2021). |
-| **C5** | **Biaya Registrasi** | `Cost` | Rupiah (Rp) | Biaya awal pemasangan/aktivasi perangkat yang dibayar saat mendaftar; semakin rendah biaya registrasi semakin meringankan pengguna (Siregar & Wulandari, 2021). |
+| **C5** | **Biaya Registrasi** | `Cost` | Rupiah (Rp) | Biaya awal pemasangan/aktivasi perangkat yang dibayar saat mendaftar; semakin rendah biaya registrasi semakin meringankan pengguna (Siregar & Wulandari, 2021; Kurnialensya, 2025). |
 
 > **Catatan Matematis Kriteria Cost (`C5`):** Pada seluruh 50 data alternatif, nilai `c5_biaya_registrasi` dijaga ketat bernilai positif realistis pada rentang `Rp 50.000`–`Rp 500.000` (tidak boleh `0`) agar tidak terjadi pembagian dengan nol maupun hasil nol seragam pada rumus normalisasi *Cost* SAW ($r_{ij} = \min_i(x_{ij}) / x_{ij}$).
 
@@ -95,12 +95,14 @@ Setiap elemen dibagi dengan jumlah kolomnya ($a^{\text{norm}}_{ij} = a_{ij} / \s
 
 | Kriteria | C1 | C2 | C3 | C4 | C5 | **Bobot Prioritas ($w_i$)** | **Persentase** |
 |:---:|---:|---:|---:|---:|---:|---:|---:|
-| **C1** | 0.36760 | 0.46394 | 0.30159 | 0.29994 | 0.23868 | **`0.33435`** (`0.3344`) | **33.44%** |
-| **C2** | 0.22034 | 0.27809 | 0.45139 | 0.26498 | 0.26794 | **`0.29655`** (`0.2966`) | **29.66%** |
+| **C1** | 0.36760 | 0.46394 | 0.30159 | 0.29994 | 0.23868 | **`0.33435`** (`0.3343`) | **33.43%** |
+| **C2** | 0.22034 | 0.27809 | 0.45139 | 0.26498 | 0.26794 | **`0.29655`** (`0.2965`) | **29.65%** |
 | **C3** | 0.20136 | 0.10178 | 0.16521 | 0.32587 | 0.28720 | **`0.21628`** (`0.2163`) | **21.63%** |
 | **C4** | 0.07784 | 0.06665 | 0.03220 | 0.06351 | 0.11991 | **`0.07202`** (`0.0720`) | **7.20%** |
 | **C5** | 0.13287 | 0.08954 | 0.04963 | 0.04570 | 0.08627 | **`0.08080`** (`0.0808`) | **8.08%** |
-| **Total** | **1.00000** | **1.00000** | **1.00000** | **1.00000** | **1.00000** | **`1.00000`** | **100.00%** |
+| **Total** | **1.00000** | **1.00000** | **1.00000** | **1.00000** | **1.00000** | **`1.00000`** (`1.0000`) | **100.00%** |
+
+> *Catatan Presisi Pembulatan:* Nilai bobot eksak dalam presisi `float64` adalah `w1 = 0.33434882` dan `w2 = 0.29654660`, sehingga pembulatan langsung ke 4 desimal menghasilkan `0.3343` (`33.43%`) dan `0.2965` (`29.65%`). Seluruh perhitungan lanjutan di engine memakai nilai penuh `float64` sebelum pembulatan akhir agar bebas akumulasi galat pembulatan per suku.
 
 Hasil bobot prioritas `w = [0.33435, 0.29655, 0.21628, 0.07202, 0.08080]` cocok persis dengan penelitian Siregar & Wulandari (2021) (selisih maksimum `4.65e-06`).
 
@@ -111,19 +113,20 @@ Hasil bobot prioritas `w = [0.33435, 0.29655, 0.21628, 0.07202, 0.08080]` cocok 
 
 | Kriteria | Bobot ($w_i$) | Weighted Sum ($\text{WS}_i$) | Consistency Vector ($\text{CV}_i = \text{WS}_i / w_i$) |
 |:---|---:|---:|---:|
-| **C1 — Harga Bulanan** | 0.33435 | 1.77153 | 5.29842 |
-| **C2 — Area yang Didukung** | 0.29655 | 1.59480 | 5.37784 |
-| **C3 — Kecepatan Internet** | 0.21628 | 1.14764 | 5.30627 |
-| **C4 — Ketersediaan TV Kabel** | 0.07202 | 0.36944 | 5.12969 |
-| **C5 — Biaya Registrasi** | 0.08080 | 0.42827 | 5.30037 |
+| **C1 — Harga Bulanan** | 0.33435 | 1.78759 | 5.34648 |
+| **C2 — Area yang Didukung** | 0.29655 | 1.63934 | 5.52810 |
+| **C3 — Kecepatan Internet** | 0.21628 | 1.14649 | 5.30086 |
+| **C4 — Ketersediaan TV Kabel** | 0.07202 | 0.36834 | 5.11447 |
+| **C5 — Biaya Registrasi** | 0.08080 | 0.41392 | 5.12279 |
 
 3. Hitung nilai eigen maksimum ($\lambda_{\text{maks}}$):
-   $$\lambda_{\text{maks}} = \frac{5.29842 + 5.37784 + 5.30627 + 5.12969 + 5.30037}{5} = \mathbf{5.2825}$$
+   $$\lambda_{\text{maks}} = \frac{5.34648 + 5.52810 + 5.30086 + 5.11447 + 5.12279}{5} = \mathbf{5.2825}$$
 4. Hitung *Consistency Index* ($\text{CI}$) untuk $n = 5$:
    $$\text{CI} = \frac{\lambda_{\text{maks}} - n}{n - 1} = \frac{5.2825 - 5}{5 - 1} = \mathbf{0.0706}$$
 5. Gunakan *Random Index* ($\text{RI}$) Saaty untuk $n = 5$, yaitu $\text{RI} = 1.12$, lalu hitung *Consistency Ratio* ($\text{CR}$):
    $$\text{CR} = \frac{\text{CI}}{\text{RI}} = \frac{0.0706}{1.12} = \mathbf{0.0631}$$
 6. **Kesimpulan Uji Konsistensi:** Karena $\text{CR} = 0.0631 \le 0.10$, maka matriks perbandingan berpasangan dinyatakan **KONSISTEN** dan vektor bobot $W$ sah digunakan pada tahap perankingan SAW.
+   > *Catatan Metodologis ($\text{CR} = 0.0631$ vs $\text{CR} = 0.0794$ pada jurnal asli):* Pada Siregar & Wulandari (2021, hal. 181), $\lambda_{\text{maks}}$ diaproksimasi dengan perkalian titik jumlah kolom dan bobot ($\sum (\text{Jumlah Kolom}_j \times w_j) = 5.35569 \rightarrow \text{CR} = 0.0794$). Sistem ini menerapkan prosedur resmi materi perkuliahan (`03-06-MCDM.pdf`), yakni *Weighted Sum Vector* ($\text{WS} = A \times W$) dan rata-rata *Consistency Vector* ($\lambda_{\text{maks}} = 5.2825 \rightarrow \text{CR} = 0.0631$). Kedua pendekatan menghasilkan vektor bobot prioritas $W$ yang **100% identik** dan keduanya lolos uji konsistensi ($\text{CR} \le 0.10$).
 
 ---
 
@@ -195,8 +198,9 @@ Mengacu pada materi *01-Konsep Sistem Pendukung Keputusan*, struktur arsitektur 
 
 ```text
 +-----------------------------------------------------------------------+
-|  3. SUBSISTEM ANTARMUKA PENGGUNA (UI) — frontend/index.html           |
-|     HTML5 + Tailwind CSS + Vanilla JS (ES6+) + Chart.js (5 Tab Web)   |
+|  3. SUBSISTEM ANTARMUKA PENGGUNA (UI) — frontend/index.html & static/   |
+|     HTML5 + Executive SaaS CSS Lokal + Vanilla JS + Chart.js Lokal    |
+|     (100% Offline-Safe tanpa CDN, Collapsible Sidebar & Mode Demo)    |
 +----------------------------------^------------------------------------+
                                    | REST API JSON (HTTP)
                                    v
@@ -302,9 +306,9 @@ Tanpa mengubah bobot AHP Baseline, kalkulator *Goal Seeking* menghitung nilai ta
 
 - Fishburn, P. C. (1967). Additive utilities with incomplete product sets: Application to priorities and assignments. *Operations Research*, 15(3), 537–542. https://doi.org/10.1287/opre.15.3.537
 - Gorry, G. A., & Scott Morton, M. S. (1971). A framework for management information systems. *Sloan Management Review*, 13(1), 55–70.
-- Kurnialensya, T., & Siswanto, E. (2025). Penerapan metode SAW (Simple Additive Weight) dalam sistem pendukung keputusan pemilihan Internet Service Provider. *Teknik: Jurnal Ilmu Teknik dan Informatika*, 5(2), 195–207. https://doi.org/10.51903/teknik.v5i2.1053
+- Kurnialensya, T. (2025). Penerapan metode SAW (Simple Additive Weight) dalam sistem pendukung keputusan pemilihan Internet Service Provider. *Teknik: Jurnal Ilmu Teknik dan Informatika*, 5(2), 195–207. https://doi.org/10.51903/teknik.v5i2.1053
 - MacCrimmon, K. R. (1968). *Decisionmaking among multiple-attribute alternatives: A survey and consolidated approach* (Memorandum RM-4823-ARPA). RAND Corporation.
 - McLeod, R., Jr. (1998). *Management information systems* (7th ed.). Prentice Hall.
-- Rahmadan, R. A., Akmal, D. T., Hasibuan, B. W., & Siregar, K. A. S. (2026). Sistem pendukung keputusan pemilihan penyedia jasa (ISP) WiFi rumah menggunakan metode (SAW). *Komprehensif*.
+- Rahmadan, R. A., Akmal, D. T., Hasibuan, B. W., & Siregar, K. A. S. (2026). Sistem pendukung keputusan pemilihan penyedia jasa (ISP) Wifi rumah menggunakan metode (SAW). *Jurnal Komprehensif*, 4(2), 13–21. https://ejournal.edutechjaya.com/index.php/komprehensif
 - Saaty, T. L. (1980). *The Analytic Hierarchy Process: Planning, priority setting, resource allocation*. McGraw-Hill.
-- Siregar, G. Y. K. S., & Wulandari, I. A. (2021). Penentuan provider internet tepat di lingkungan pemukiman padat penduduk menggunakan Analytical Hierarchy Process. *Jurnal Ilmu Komputer dan Informatika (JIKI)*, 2(2), 177–186.
+- Siregar, G. Y. K. S., & Wulandari, I. A. (2021). Penentuan provider internet tepat di lingkungan pemukiman padat penduduk menggunakan Analytical Hierarchy Process. *Jurnal Ilmu Komputer dan Informatika (JIKI)*, 2(2), 177–186. https://doi.org/10.24127/jiki.v2i2.1708

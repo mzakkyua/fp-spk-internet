@@ -1,42 +1,93 @@
 # Sistem Pendukung Keputusan (SPK) Pemilihan Provider Internet Rumah
 
-Aplikasi web Sistem Pendukung Keputusan berbasis **Multi-Attribute Decision Making (MADM)** yang mengintegrasikan metode **Analytical Hierarchy Process (AHP)** untuk pembobotan kriteria dan **Simple Additive Weighting (SAW)** untuk perankingan alternatif paket layanan internet rumah (_Internet Service Provider_ / ISP).
+Aplikasi web **Sistem Pendukung Keputusan (SPK)** berbasis *Multi-Attribute Decision Making* (**MADM**) untuk **Topik 12 — Pemilihan Provider Internet Rumah**, menggunakan metode **Analytical Hierarchy Process (AHP)** untuk pembobotan kriteria dan **Simple Additive Weighting (SAW)** untuk perankingan 50 paket ISP di Indonesia.
 
-Proyek ini dikembangkan sebagai _Final Project_ mata kuliah **Sistem Pendukung Keputusan**.
-
----
-
-## Fitur Utama Sistem
-
-1. **Manajemen Data Alternatif (Subsistem Manajemen Data)**
-   - Memuat **45+ data paket ISP rumah** di Indonesia dengan variasi parameter realistis.
-   - Mendukung operasi **Tambah, Ubah, Hapus (CRUD)** data alternatif serta **Import & Export CSV**.
-2. **Pembobotan Kriteria AHP & Uji Konsistensi (Subsistem Manajemen Model)**
-   - Matriks perbandingan berpasangan (_Pairwise Comparison_) menggunakan **Skala Saaty 1–9**.
-   - Perhitungan otomatis bobot prioritas ($w$), _Weighted Sum Vector_, $\lambda_{\text{maks}}$, _Consistency Index_ ($\text{CI}$), dan _Consistency Ratio_ ($\text{CR} \le 0,10$).
-3. **Perankingan Metode SAW & Audit Trail Transparan**
-   - Menampilkan matriks keputusan ($X$), matriks ternormalisasi ($R$), nilai preferensi akhir ($V_i$), dan urutan peringkat lengkap.
-   - Dilengkapi tampilan **Langkah Perhitungan Manual** yang sinkron dengan perhitungan spreadsheet/laporan.
-4. **Modul Evaluasi & Analisis Keputusan (_Decision Analysis_)**
-   - **What-If Analysis:** Simulasi dampak perubahan harga atau kecepatan paket ISP tertentu terhadap peringkat.
-   - **Sensitivity & Scenario Analysis:** Simulasi perubahan bobot preferensi (Mode Normal, Mode Hemat Biaya, Mode WFH/Gaming).
-   - **Goal Seeking:** Perhitungan target perubahan kriteria agar alternatif runner-up dapat mencapai peringkat pertama.
+> **100% Offline-Ready & Terverifikasi:** Seluruh aset tampilan & grafik disajikan lokal tanpa internet, serta perhitungan sistem **100% identik hingga 4 angka di belakang koma** terhadap perhitungan manual (`20/20 PASS`).
 
 ---
 
-## Kriteria Penilaian
+## Peta Panduan untuk Anggota Kelompok (Mulai Baca dari Sini!)
 
-Kriteria dan matriks perbandingan berpasangan AHP mengacu langsung pada penelitian **Siregar & Wulandari (2021)** (_"Penentuan Provider Internet Tepat di Lingkungan Pemukiman Padat Penduduk Menggunakan Analytical Hierarchy Process"_, Jurnal Ilmu Komputer dan Informatika, Vol. 2 No. 2, hal. 177–186):
+Kalau baru clone repo ini untuk belajar materi SPK atau persiapan presentasi EAS, ikuti urutan berikut:
 
-| Kode   | Kriteria              | Kategori | Satuan / Skala                  | Bobot AHP Default ($w$) |
-| :----- | :-------------------- | :------: | :------------------------------ | :---------------------: |
-| **C1** | Harga Bulanan         |   Cost   | Rupiah/bulan (Rp)               |        `0.33435`        |
-| **C2** | Area yang Didukung    | Benefit  | Skor Cakupan Wilayah (1–100)    |        `0.29655`        |
-| **C3** | Kecepatan Internet    | Benefit  | Mbps                            |        `0.21628`        |
-| **C4** | Ketersediaan TV Kabel | Benefit  | Skor Layanan TV Kabel (1–100)   |        `0.07202`        |
-| **C5** | Biaya Registrasi      |   Cost   | Rupiah (Rp)                     |        `0.08080`        |
+| Tujuan | File yang Dibuka | Keterangan |
+|:---|:---|:---|
+| **Pembagian Tugas 3 Orang & Cara Demo** | [`PANDUAN_KELOMPOK.md`](PANDUAN_KELOMPOK.md) | Pembagian peran **khusus materi & perhitungan SPK** (tanpa pembagian coding website), checklist paham, skrip presentasi 6 menit, & panduan lengkap tiap menu web. |
+| **Belajar Visual AHP & Skala Saaty** | [`docs/belajar_visual_ahp.html`](docs/belajar_visual_ahp.html) | **Double-click langsung di browser** (tanpa server!) untuk main timbangan Skala Saaty, Heatmap Matriks 5×5 → Bobot, dan Meteran Uji CR. |
+| **Belajar Konsep & Bocoran Tanya-Jawab** | [`CATATAN_BELAJAR.md`](CATATAN_BELAJAR.md) | Penjelasan bahasa santai (AHP, SAW, duel #1 vs #2, Decision Analysis) + 8 bocoran pertanyaan dosen & jawabannya. |
+| **Draf Laporan Akhir (Bab 1–4 + Pustaka)** | [`data/bahan_laporan_eas.md`](data/bahan_laporan_eas.md) | Naskah lengkap Bab 1–4, 4 fase keputusan, 4 skenario uji, dan Daftar Pustaka APA 7th terverifikasi dari 3 PDF asli di `references/`. |
+| **Tabel Perhitungan Manual Lengkap** | [`data/audit_hasil_manual.md`](data/audit_hasil_manual.md) | Tabel langkah demi langkah AHP + seluruh 50 baris Matriks $X$, Matriks $R$, dan skor $V_i$. |
+| **Bukti Quality Assurance (QA)** | [`data/qa_report.md`](data/qa_report.md) | Hasil audit otomatis `20/20 PASS` (akurasi 4 desimal, API, keamanan, aset offline, & sinkronisasi dokumen). |
 
-> **Uji Konsistensi AHP Default (Tabel 2 Siregar & Wulandari, 2021):** $\lambda_{\text{maks}} = 5,2825$, $\text{CI} = 0,0706$, $\text{RI} = 1,12$, $\text{CR} = 0,0631 \le 0,10$ (**KONSISTEN**).
+---
+
+## Ringkasan Kriteria & Hasil Kunci (Baseline)
+
+Lima kriteria penilaian beserta matriks perbandingan berpasangan AHP default mengacu langsung pada **Siregar & Wulandari (2021)** (*JIKI*, Vol. 2 No. 2, hal. 177–186, DOI: `10.24127/jiki.v2i2.1708`), didukung **Kurnialensya (2025)** dan **Rahmadan et al. (2026)** (seluruh PDF asli tersedia di `references/`):
+
+| Kode | Kriteria | Kategori | Satuan / Skala | Bobot AHP ($w$) |
+|:---:|:---|:---:|:---|:---:|
+| **C1** | Harga Bulanan | `Cost` | Rupiah/bulan (Rp) | `0.33435` (`33.43%`) |
+| **C2** | Area yang Didukung | `Benefit` | Skor Cakupan Wilayah (1–100) | `0.29655` (`29.65%`) |
+| **C3** | Kecepatan Internet | `Benefit` | Mbps | `0.21628` (`21.63%`) |
+| **C4** | Ketersediaan TV Kabel | `Benefit` | Skor Layanan TV Kabel (1–100) | `0.07202` (`7.20%`) |
+| **C5** | Biaya Registrasi | `Cost` | Rupiah (Rp, wajib `> 0`) | `0.08080` (`8.08%`) |
+
+* **Uji Konsistensi AHP Default:** $\lambda_{\text{maks}} = 5.2825$, $\text{CI} = 0.0706$, $\text{RI} (n=5) = 1.12$, **`CR = 0.0631 <= 0.10` (`KONSISTEN`)**.
+* **Top 3 Rekomendasi SAW (dari 50 Paket, 10 Provider):**
+  1. **#1 `A50` — Indosat HiFi 300 Mbps** (`V = 0.6977`)
+  2. **#2 `A31` — ICONNET 20 Mbps** (`V = 0.6761`)
+  3. **#3 `A06` — Biznet Home Internet 0D 65 Mbps** (`V = 0.6698`)
+
+---
+
+## Cara Menjalankan & Menggunakan Website
+
+### 1. Instalasi (Cukup Sekali di Laptop Masing-Masing)
+
+```bash
+git clone <URL_REPO_GITHUB_KALIAN>
+cd fp-spk-internet
+```
+
+* **Linux / macOS:**
+  ```bash
+  python3 -m venv venv
+  source venv/bin/activate
+  pip install -r requirements.txt
+  ```
+* **Windows (PowerShell / CMD):**
+  ```powershell
+  python -m venv venv
+  .\venv\Scripts\activate
+  pip install -r requirements.txt
+  ```
+
+### 2. Menyalakan Aplikasi Web
+
+```bash
+uvicorn backend.main:app --reload --port 8000
+```
+Buka browser ke **`http://localhost:8000`** *(tekan `Ctrl + C` di terminal untuk berhenti)*.
+
+### 3. Panduan Singkat 5 Menu Website
+1. **Dashboard & Ranking:** Podium Top 3, grafik Top 10, Radar Chart perbandingan 2 paket, dan tabel ranking 50 paket.
+2. **Data Alternatif:** Lihat, tambah, edit, hapus, Import/Export CSV, dan Reset 50 data default (peringatan otomatis jika `< 45` data).
+3. **Kriteria & Bobot AHP:** Edit matriks perbandingan 5×5, uji konsistensi CR, tombol **`Demo Matriks Tidak Konsisten`** (menunjukkan penolakan `CR > 0,10`), dan **`Reset Default Jurnal (2021)`**.
+4. **Audit Hitung Manual:** Tabel transparan Matriks $A$, Normalisasi AHP, `WS`/`CV`, Min/Max SAW, substitusi rumus Top 3, dan switcher 50 baris (**Matriks R / X / Terbobot**).
+5. **Simulasi & Sensitivitas (*Decision Analysis*):**
+   * **Sensitivity & Scenario Analysis:** 4 preset (*Baseline*, *Hemat Biaya*, *WFH*, *TV Keluarga*) + 5 slider bobot + deteksi *Rank Reversal* & *Spearman's $\rho$*.
+   * **What-If Analysis:** Simulasi ubah data paket + tombol cepat **`Muat Skenario Promo A31`**.
+   * **Goal Seeking:** Hitung mundur target harga/kecepatan agar runner-up menyalip peringkat #1.
+* **Mode Presentasi (Tombol `P` di keyboard / kanan atas):** Menciutkan sidebar, memperbesar teks/grafik untuk layar proyektor, dan menyembunyikan tombol hapus/reset data.
+
+### 4. Menjalankan Verifikasi & Audit QA Otomatis
+
+```bash
+python scripts/verify_calculations.py   # Cek akurasi manual vs engine (4 desimal)
+python scripts/test_scenarios.py        # Uji 4 skenario end-to-end pada server live
+python scripts/run_qa_audit.py          # Audit penuh 20/20 PASS -> data/qa_report.md
+```
 
 ---
 
@@ -44,52 +95,30 @@ Kriteria dan matriks perbandingan berpasangan AHP mengacu langsung pada peneliti
 
 ```text
 fp-spk-internet/
-├── GEMINI.md                  # Instruksi, batasan akademik & protokol QA proyek
-├── PROJECT_CONTEXT.md         # Ringkasan konteks & status terakhir untuk handoff sesi
-├── README.md                  # Dokumentasi proyek & panduan menjalankan sistem
-├── references/                # Dokumen tugas & materi kuliah acuan
+├── README.md                  # Panduan utama & cara menjalankan aplikasi
+├── PANDUAN_KELOMPOK.md        # Pembagian peran 3 orang (fokus SPK) & alur demo 6 menit
+├── CATATAN_BELAJAR.md         # Rangkuman materi mudah dipahami + bocoran Q&A dosen
+├── PROJECT_CONTEXT.md         # Ringkasan konteks teknis & status terakhir proyek
+├── GEMINI.md                  # Aturan akademik & protokol QA proyek
+├── requirements.txt           # Daftar dependensi Python minimal
+├── docs/
+│   └── belajar_visual_ahp.html # Papan belajar visual AHP & Skala Saaty (buka langsung di browser)
+├── references/                # Spesifikasi tugas, slide kuliah & 3 PDF jurnal asli
 ├── data/
-│   ├── isp_alternatives.csv   # Dataset 50 alternatif paket ISP
+│   ├── isp_alternatives.csv   # Dataset 50 alternatif paket ISP (10 provider)
 │   ├── spk_isp.db             # Database SQLite (auto-seed dari CSV)
-│   ├── audit_hasil_manual.md  # Tabel perhitungan manual untuk verifikasi
-│   ├── bahan_laporan_eas.md   # Rangkuman materi laporan Bab 1-4 & Daftar Pustaka
-│   └── qa_report.md           # Laporan hasil audit Quality Assurance (19/19 PASS)
+│   ├── audit_hasil_manual.md  # Tabel perhitungan manual lengkap AHP & SAW (50 data)
+│   ├── bahan_laporan_eas.md   # Draf laporan akhir Bab 1-4 & Daftar Pustaka APA 7th
+│   └── qa_report.md           # Laporan hasil audit Quality Assurance (20/20 PASS)
 ├── backend/
 │   ├── main.py                # Server FastAPI & REST API endpoints
-│   ├── database.py            # Manajemen SQLite & seeding data CSV
-│   └── madm_engine.py         # Implementasi algoritma AHP, SAW, & Decision Analysis
+│   ├── database.py            # Subsistem Manajemen Data (SQLite & CSV)
+│   └── madm_engine.py         # Subsistem Manajemen Model (AHP, SAW, Decision Analysis)
 ├── frontend/
-│   └── index.html             # Antarmuka web interaktif 5 tab & visualisasi grafik
+│   ├── index.html             # Antarmuka web Executive/SaaS (5 modul + Mode Presentasi)
+│   └── static/                # Aset 100% lokal: app.css, app.js, vendor/chart.umd.min.js
 └── scripts/
-    ├── verify_calculations.py # Pengujian akurasi & generator tabel audit manual
+    ├── verify_calculations.py # Verifikasi 4 desimal & generator audit manual
     ├── test_scenarios.py      # Pengujian 4 skenario end-to-end live Uvicorn
-    └── run_qa_audit.py        # Audit QA otomatis penuh (FastAPI TestClient)
+    └── run_qa_audit.py        # Audit QA otomatis penuh (20/20 PASS)
 ```
-
----
-
-## Cara Menjalankan Aplikasi
-
-1. **Masuk ke direktori proyek dan instal dependensi:**
-
-   ```bash
-   cd /home/cycoel/Projects/fp-spk-internet
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install fastapi uvicorn pandas numpy httpx pytest
-   ```
-
-2. **Jalankan verifikasi perhitungan & pembuatan data awal:**
-
-   ```bash
-   python3 scripts/verify_calculations.py
-   ```
-
-3. **Jalankan server aplikasi web:**
-
-   ```bash
-   uvicorn backend.main:app --reload --port 8000
-   ```
-
-4. **Buka di browser:**
-   Akses `http://localhost:8000` untuk menggunakan aplikasi.

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import math
+import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -227,7 +228,11 @@ def validate_alternatives(alternatives: List[Dict[str, Any]]) -> None:
             val = alt.get(req_str)
             if val is None or str(val).strip() == "":
                 raise ValueError(f"Baris ke-{idx + 1}: kolom '{req_str}' tidak boleh kosong.")
-        kode = str(alt["kode"]).strip()
+        kode = str(alt["kode"]).strip().upper()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,20}", kode):
+            raise ValueError(
+                f"Baris ke-{idx + 1}: kode '{alt['kode']}' hanya boleh berisi huruf, angka, '-' atau '_' (1-20 karakter)."
+            )
         if kode in seen_codes:
             raise ValueError(f"Kode alternatif duplikat terdeteksi: '{kode}'.")
         seen_codes.add(kode)
@@ -274,18 +279,32 @@ def build_reciprocal_matrix(upper_values: Dict[Tuple[int, int], float], n: int =
     return mat
 
 
-def validate_pairwise_matrix(pairwise_matrix: Sequence[Sequence[float]]) -> np.ndarray:
-    """Validasi matriks pairwise comparison n x n (positif, diagonal = 1, resiprokal toleransi 1e-3)."""
+SAATY_MIN: float = 1.0 / 9.0
+SAATY_MAX: float = 9.0
+
+
+def validate_pairwise_matrix(
+    pairwise_matrix: Sequence[Sequence[float]],
+    expected_n: Optional[int] = None,
+) -> np.ndarray:
+    """Validasi matriks pairwise comparison n x n (Skala Saaty 1/9..9, diagonal = 1, resiprokal)."""
     arr = np.array(pairwise_matrix, dtype=float)
     if arr.ndim != 2 or arr.shape[0] != arr.shape[1]:
         raise ValueError("Matriks pairwise comparison harus berbentuk persegi (n x n).")
 
     n = arr.shape[0]
+    if expected_n is not None and n != expected_n:
+        raise ValueError(f"Ordo matriks AHP harus tepat {expected_n}x{expected_n}, diterima {n}x{n}.")
     if n < 1 or n > 10:
         raise ValueError("Ordo matriks AHP harus antara 1 hingga 10 sesuai tabel RI Saaty.")
 
     if np.any(np.isnan(arr)) or np.any(np.isinf(arr)) or np.any(arr <= 0):
         raise ValueError("Seluruh elemen matriks pairwise harus berupa bilangan positif (> 0).")
+
+    if np.any(arr < SAATY_MIN - 1e-4) or np.any(arr > SAATY_MAX + 1e-4):
+        raise ValueError(
+            "Seluruh elemen matriks pairwise harus berada dalam rentang Skala Saaty (1/9 hingga 9)."
+        )
 
     for i in range(n):
         if abs(arr[i, i] - 1.0) > 1e-4:
@@ -303,6 +322,7 @@ def validate_pairwise_matrix(pairwise_matrix: Sequence[Sequence[float]]) -> np.n
 def calculate_ahp(
     pairwise_matrix: Optional[Sequence[Sequence[float]]] = None,
     criteria_codes: Optional[List[str]] = None,
+    expected_n: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Menghitung bobot prioritas dan uji konsistensi AHP sesuai prosedur materi kuliah:
@@ -319,7 +339,7 @@ def calculate_ahp(
     if pairwise_matrix is None:
         pairwise_matrix = DEFAULT_AHP_MATRIX
 
-    A = validate_pairwise_matrix(pairwise_matrix)
+    A = validate_pairwise_matrix(pairwise_matrix, expected_n=expected_n)
     n = A.shape[0]
 
     if criteria_codes is None:
