@@ -192,17 +192,19 @@ Rumus nilai preferensi SAW: $V_i = \sum_{j=1}^{5} (w_j \cdot r_{ij})$. Berikut c
 
 ## BAB 3 — ARSITEKTUR SUBSISTEM SPK & CARA KERJA APLIKASI WEB
 
-### 3.1 Pemetaan Arsitektur 3 Subsistem SPK
+### 3.1 Pemetaan Arsitektur 3 Subsistem SPK & Pola Dual-Portal
 
-Mengacu pada materi *01-Konsep Sistem Pendukung Keputusan*, struktur arsitektur aplikasi web dibangun secara modular mengikuti tiga subsistem inti SPK:
+Mengacu pada materi *01-Konsep Sistem Pendukung Keputusan*, struktur arsitektur aplikasi web dibangun secara modular mengikuti tiga subsistem inti SPK dan menerapkan **Dual-Portal Architecture (Role-Based Progressive Disclosure)**:
 
 ```text
 +-----------------------------------------------------------------------+
-|  3. SUBSISTEM ANTARMUKA PENGGUNA (UI) — frontend/index.html & static/   |
-|     HTML5 + Executive SaaS CSS Lokal + Vanilla JS + Chart.js Lokal    |
-|     (100% Offline-Safe tanpa CDN, Collapsible Sidebar & Mode Demo)    |
+|  3. SUBSISTEM ANTARMUKA PENGGUNA (UI) — Dual-Portal Editorial Riset   |
+|     - Portal User Umum (/): frontend/portal.html, portal.css, js      |
+|       (Preset gaya pakai, filter praktis, alasan & modal bandingkan)  |
+|     - Panel Admin (/admin via /admin/login): index.html, app.css, js  |
+|       (5 modul analitis + Chart.js lokal + Mode Presentasi)           |
 +----------------------------------^------------------------------------+
-                                   | REST API JSON (HTTP)
+                                   | REST API JSON + Sesi Cookie HMAC
                                    v
 +-----------------------------------------------------------------------+
 |  API ORCHESTRATION LAYER — backend/main.py (FastAPI + Uvicorn)        |
@@ -214,28 +216,27 @@ Mengacu pada materi *01-Konsep Sistem Pendukung Keputusan*, struktur arsitektur 
 |    backend/database.py              | |    backend/madm_engine.py     |
 |    - SQLite (data/spk_isp.db)       | |    - AHP + Uji Konsistensi CR |
 |    - Auto-seed 50 data CSV          | |    - SAW (Cost/Benefit)       |
-|    - CRUD, Reset, Import/Export CSV | |    - What-If, Sensitivity,    |
-|    - Simpan konfigurasi matriks AHP | |      Spearman's Rho, GoalSeek |
+|    - CRUD, Reset, Import/Export CSV | |    - /api/recommend (XAI),    |
+|    - Simpan konfigurasi matriks AHP | |      What-If, Sensitivity,    |
+|    - Audit Excel: excel/*.xlsx      | |      Spearman's Rho, GoalSeek |
 +-------------------------------------+ +-------------------------------+
 ```
 
-### 3.2 Alur Kerja 5 Tab Antarmuka Web
+### 3.2 Alur Kerja Portal Pengguna Umum & 5 Modul Panel Admin
 
-Aplikasi dijalankan melalui perintah `uvicorn backend.main:app --reload --port 8000` dan diakses melalui browser pada alamat `http://localhost:8000`:
+Aplikasi dijalankan melalui perintah `uvicorn backend.main:app --reload --port 8000` dengan tiga pintu akses utama:
 
-1. **Tab 1 — Dashboard & Rekomendasi:**
-   - Menampilkan 4 kartu KPI (Total Paket, CR AHP, Peringkat #1, Selisih Skor Top 2), Podium Peringkat #1–#3, **Grafik Batang Horizontal Top 10 ISP**, **Radar Chart perbandingan profil kriteria ($r_{ij}$)** untuk Top 2 atau dua paket pilihan, serta tabel perankingan lengkap 50 alternatif dengan pencarian dan filter provider.
-2. **Tab 2 — Data Alternatif (Manajemen Data):**
-   - Menyediakan manajemen penuh 50 data paket ISP di SQLite: **Tambah**, **Edit**, **Hapus**, **Import CSV**, **Export CSV**, dan **Reset 50 Data Default**. Sistem secara otomatis menampilkan banner peringatan apabila jumlah alternatif di database turun di bawah batas minimal 45 data.
-3. **Tab 3 — Kriteria & Bobot AHP (Manajemen Model):**
-   - Menampilkan 5 kriteria terkunci Siregar & Wulandari (2021) dan **Matriks Perbandingan Berpasangan 5×5 interaktif**. Pengubahan segitiga atas otomatis menghitung nilai resiprokal $1/a_{ij}$ pada segitiga bawah.
-   - Tombol **Hitung & Uji Konsistensi** menampilkan $\lambda_{\text{maks}}, \text{CI}, \text{RI}, \text{CR}$ beserta status hijau `KONSISTEN` atau merah `TIDAK KONSISTEN`. Jika $\text{CR} > 0,10$, tombol simpan dinonaktifkan dan backend menolak penyimpanan dengan HTTP `400`. Tersedia pula tombol **Reset Default Siregar & Wulandari (2021)**.
-4. **Tab 4 — Audit Perhitungan Manual:**
-   - Menyajikan audit trail transparan langkah demi langkah: Matriks Pairwise $A$ + jumlah kolom, Matriks Normalisasi AHP + bobot $w$, tabel $\text{WS}_i$ & $\text{CV}_i$, acuan nilai ekstrem $\min/\max$ SAW, contoh substitusi rumus Top 3, serta tabel lengkap 50 alternatif dalam tiga mode tampilan (Matriks $X$, Matriks $R$, dan Perkalian Bobot $w_j \cdot r_{ij}$).
-5. **Tab 5 — Simulasi Decision Analysis:**
-   - **What-If Analysis:** memilih alternatif target dan menyimulasikan perubahan nilai kriteria untuk mengamati perubahan skor dan pergeseran peringkat secara langsung.
-   - **Sensitivity & Scenario Analysis:** menyediakan 4 tombol preset (**Mode Baseline Jurnal**, **Mode Hemat Biaya / Mahasiswa**, **Mode Kecepatan Tinggi / WFH**, **Mode Jangkauan Luas & TV Keluarga**), 5 slider bobot dinamis dengan normalisasi 100%, grafik perbandingan skor Baseline vs Skenario, indikator *Rank Reversal*, serta nilai korelasi **Spearman's Rho ($\rho$)**.
-   - **Goal Seeking Calculator:** menghitung secara analitik eksak batas nilai kriteria yang dibutuhkan agar alternatif target menyalip rivalnya, disertai verifikasi simulasi SAW aktual.
+- **Portal Pengguna Umum (`http://localhost:8000/`):**
+  - Antarmuka ramah konsumen tanpa jargon matematis. Pengguna memilih satu dari empat profil gaya pakai (*Seimbang*, *Hemat Biaya / Anak Kos*, *Kerja Remote & Gaming*, *Keluarga & TV Kabel*) atau mengatur lima slider kepentingan sendiri (`0` sampai `5`), dilengkapi filter budget bulanan, kecepatan minimal, dan provider.
+  - Endpoint `POST /api/recommend` tetap mengeksekusi mesin SAW secara utuh (*Single Source of Truth*), lalu menyajikan rekomendasi #1 beserta alasan praktis berbahasa Indonesia, catatan pertimbangan (*trade-off*), tombol cepat **Bandingkan Top 3**, tray bandingkan mengambang di bawah layar, serta **Modal Perbandingan Langsung** dengan sorotan hijau otomatis untuk nilai terbaik di setiap aspek.
+- **Autentikasi Panel Admin (`http://localhost:8000/admin/login`):**
+  - Melindungi rute `/admin` melalui cookie sesi bertanda tangan HMAC-SHA256 (akun demo presentasi EAS: `admin@spk.local` / `admin123`).
+- **Panel Admin / Analis (`http://localhost:8000/admin`, 5 Modul Lengkap + tombol `Portal User` & `Keluar`):**
+  1. **Tab 1 — Dashboard & Rekomendasi:** 4 kartu KPI (Total Paket, CR AHP, Peringkat #1, Selisih Skor Top 2), Podium Peringkat #1–#3, **Grafik Batang Horizontal Top 10 ISP**, **Radar Chart perbandingan profil kriteria ($r_{ij}$)**, tabel ranking 50 paket, serta **Mode Presentasi** (tombol `P`).
+  2. **Tab 2 — Data Alternatif (Manajemen Data):** Manajemen penuh 50 data paket ISP di SQLite (**Tambah**, **Edit**, **Hapus**, **Import CSV**, **Export CSV**, **Reset 50 Data Default**) dengan peringatan otomatis bila jumlah data `< 45`.
+  3. **Tab 3 — Kriteria & Bobot AHP (Manajemen Model):** 5 kriteria terkunci Siregar & Wulandari (2021), **Matriks Pairwise 5×5 interaktif** dengan resiprokal otomatis $1/a_{ij}$, uji $\lambda_{\text{maks}}, \text{CI}, \text{RI}, \text{CR}$, tombol **Demo Matriks Tidak Konsisten** (memblokir simpan dengan HTTP `400` bila $\text{CR} > 0,10$), dan **Reset Default Jurnal (2021)**.
+  4. **Tab 4 — Audit Perhitungan Manual:** Transparansi langkah demi langkah Matriks Pairwise $A$, Normalisasi AHP, bobot $w$, $\text{WS}_i$ & $\text{CV}_i$, acuan $\min/\max$ SAW, substitusi rumus Top 3, serta tabel 50 alternatif dalam tiga mode (Matriks $X$, Matriks $R$, dan Terbobot $w_j \cdot r_{ij}$). Tersedia pula dua workbook Excel audit berumus hidup (`excel/01_Perhitungan_AHP_Saaty.xlsx` dan `excel/02_Perhitungan_SAW_dan_Uji.xlsx`, total `2.105` rumus, `0` error).
+  5. **Tab 5 — Simulasi Decision Analysis:** **What-If Analysis**, **Sensitivity & Scenario Analysis** (4 preset + 5 slider + *Rank Reversal* + **Spearman's $\rho$**), dan **Goal Seeking Calculator** disertai verifikasi simulasi SAW aktual.
 
 ---
 

@@ -63,12 +63,17 @@ cd fp-spk-internet
   pip install -r requirements.txt
   ```
 
-### 2. Menyalakan Aplikasi Web
+### 2. Menyalakan Aplikasi Web (Dual-Portal: User Umum & Panel Admin)
 
 ```bash
 uvicorn backend.main:app --reload --port 8000
 ```
-Buka browser ke **`http://localhost:8000`** *(tekan `Ctrl + C` di terminal untuk berhenti)*.
+Buka browser ke *(tekan `Ctrl + C` di terminal untuk berhenti)*:
+- **Portal Pengguna Umum (`/`):** `http://localhost:8000/` (antarmuka ramah konsumen dengan pilihan gaya pakai, filter budget/kecepatan, alasan rekomendasi bahasa Indonesia, dan perbandingan interaktif 2 sampai 3 paket).
+- **Login Panel Admin / Analis (`/admin/login`):** `http://localhost:8000/admin/login`
+  - **Email:** `admin@spk.local`
+  - **Sandi:** `admin123`
+- **Panel Admin / Analis (`/admin`):** `http://localhost:8000/admin` (memuat 5 modul analitis lengkap + tombol `Portal User` dan `Keluar`).
 
 ### 3. Panduan Singkat 5 Menu Website
 1. **Dashboard & Ranking:** Podium Top 3, grafik Top 10, Radar Chart perbandingan 2 paket, dan tabel ranking 50 paket.

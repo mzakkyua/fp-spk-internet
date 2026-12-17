@@ -331,7 +331,7 @@ function renderTop10Chart() {
         label: 'Skor Preferensi SAW (Vi)',
         data: top10.map(r => Number(r.preference_score.toFixed(4))),
         backgroundColor: top10.map((_, i) =>
-          i === 0 ? '#1e40af' : i === 1 ? '#0284c7' : i === 2 ? '#059669' : '#94a3b8'
+          i === 0 ? '#1e5245' : i === 1 ? '#366f5f' : i === 2 ? '#598d7e' : '#9aa8a2'
         ),
         borderRadius: 6,
         barThickness: STATE.presentationMode ? 24 : 20,
@@ -390,9 +390,9 @@ function renderRadarChart() {
         {
           label: `#${altA.rank} ${altA.kode} (${altA.provider})`,
           data: valsA,
-          borderColor: '#1e40af',
-          backgroundColor: 'rgba(30, 64, 175, 0.16)',
-          pointBackgroundColor: '#1e40af',
+          borderColor: '#1e5245',
+          backgroundColor: 'rgba(30, 82, 69, 0.16)',
+          pointBackgroundColor: '#1e5245',
           pointStyle: 'circle',
           pointRadius: 4,
           borderWidth: 2.5,
@@ -400,9 +400,9 @@ function renderRadarChart() {
         {
           label: `#${altB.rank} ${altB.kode} (${altB.provider})`,
           data: valsB,
-          borderColor: '#059669',
-          backgroundColor: 'rgba(5, 150, 105, 0.14)',
-          pointBackgroundColor: '#059669',
+          borderColor: '#92400e',
+          backgroundColor: 'rgba(146, 64, 14, 0.14)',
+          pointBackgroundColor: '#92400e',
           pointStyle: 'rectRot',
           pointRadius: 5,
           borderDash: [6, 4],
@@ -748,7 +748,7 @@ function renderAhpWeightsChart(ahp) {
       datasets: [{
         label: 'Bobot Prioritas (%)',
         data: values,
-        backgroundColor: ['#1e40af', '#0284c7', '#059669', '#d97706', '#dc2626'],
+        backgroundColor: ['#1e5245', '#2f6f5e', '#4d8a7a', '#92400e', '#64746d'],
         borderRadius: 7,
       }],
     },
@@ -1229,7 +1229,7 @@ function renderSensitivityChart(res) {
         {
           label: 'Skor Skenario Aktif',
           data: top10.map(r => Number(r.scenario_score.toFixed(4))),
-          backgroundColor: '#1e40af',
+          backgroundColor: '#1e5245',
           borderRadius: 4,
         },
       ],

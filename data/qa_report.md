@@ -1,6 +1,6 @@
 # Quality Assurance (QA) Audit Report — SPK Pemilihan Provider Internet Rumah
 
-**Waktu Eksekusi Audit:** `2026-12-13 15:51:45`  
+**Waktu Eksekusi Audit:** `2026-12-17 10:25:33`  
 **Runner Otomatis:** `scripts/run_qa_audit.py` (FastAPI `TestClient` + Verifier Independen)  
 **Proyek:** Topik 12 — Sistem Pemilihan Provider Internet Rumah (AHP + SAW)  
 **Acuan:** `references/Final Project SPK 2026.pdf`, Slide Materi Perkuliahan, `GEMINI.md`, dan Siregar & Wulandari (2021)  
@@ -12,7 +12,7 @@
 
 | Kode | Item Pemeriksaan | Bukti / Hasil Verifikasi | Status |
 |:---:|:---|:---|:---:|
-| 1.1 | Kelengkapan struktur file proyek & referensi Topik 12 | Seluruh 16 file inti & referensi proyek tersedia (Topik 12). | **PASS** |
+| 1.1 | Kelengkapan struktur file proyek & referensi Topik 12 | Seluruh 20 file inti & referensi proyek tersedia (Topik 12). | **PASS** |
 | 1.2 | 5 Kriteria Siregar & Wulandari (2021) lengkap (Cost/Benefit & satuan) | 5 kriteria Siregar & Wulandari (2021) lengkap (2 Cost: C1, C5; 3 Benefit: C2, C3, C4). | **PASS** |
 | 1.3 | Dataset CSV >= 45 baris valid (bebas kosong/NaN/nol/negatif) | CSV valid: 50 baris (>= 45), 10 provider, 0 NaN/nol/negatif. | **PASS** |
 | 1.4 | Database SQLite >= 45 baris valid & sinkron dengan CSV | SQLite valid: 50 baris (>= 45), sinkron 100% dengan CSV, 0 nilai kosong/<=0. | **PASS** |
@@ -32,7 +32,7 @@
 
 | Kode | Item Pemeriksaan | Bukti / Hasil Verifikasi | Status |
 |:---:|:---|:---|:---:|
-| 3.1 | TestClient: Frontend `/`, `/api/health`, `/api/criteria` | TestClient GET /, /api/health, /api/criteria -> 200 OK (50 alternatif, CR=0.0631). | **PASS** |
+| 3.1 | TestClient: Frontend `/`, `/api/health`, `/api/criteria` | TestClient Dual-Portal (/, /api/recommend, /admin auth, /api/health, /api/criteria) -> PASS (50 alternatif, CR=0.0631). | **PASS** |
 | 3.2 | TestClient: CRUD Alternatif (`GET/POST/PUT/DELETE`) | TestClient CRUD alternatif (GET/POST/PUT/DELETE) -> 200 OK, state kembali 50 data. | **PASS** |
 | 3.3 | TestClient: Export/Import/Reset CSV & peringatan < 45 data | TestClient Export/Import/Reset CSV -> 200 OK; peringatan < 45 data aktif & reset kembali 50 data. | **PASS** |
 | 3.4 | TestClient: AHP calculate, update konsisten, tolak CR > 0.10 (400), reset | TestClient AHP (GET/calculate/PUT konsisten 200/PUT CR>0.10 ditolak 400/reset 200) -> PASS. | **PASS** |

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk Panel Admin &amp; Analis SPK | Pemilihan Provider Internet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/portal.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Lewati ke formulir masuk</a>
+
+  <header class="portal-header">
+    <div class="container header-inner" style="max-width: 768px;">
+      <a href="/" class="brand-link">
+        <span class="brand-badge" style="width:36px; height:36px;" aria-hidden="true">SPK</span>
+        <span class="brand-title" style="font-size:15px;">Pilih Internet Rumah</span>
+      </a>
+      <a href="/" class="btn btn-secondary btn-sm">Kembali ke Portal User</a>
+    </div>
+  </header>
+
+  <main id="mainContent" tabindex="-1" class="login-main">
+    <div class="editorial-card card-accent-top login-card">
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <p class="eyebrow">Akses Khusus Analis / Admin</p>
+        <h1 style="font-size:26px; font-weight:800;">Masuk Panel Admin SPK</h1>
+        <p style="font-size:13px; color:var(--ink-secondary); line-height:1.6;">
+          Panel ini memuat kelola 50 data paket ISP, matriks perbandingan AHP 5&times;5, audit perhitungan manual SAW, serta simulasi sensitivitas.
+        </p>
+      </div>
+
+      <div id="loginErrorBox" role="alert" class="alert-error hidden">
+        Email atau kata sandi admin tidak sesuai. Periksa kembali akun demo di bawah.
+      </div>
+
+      <form method="POST" action="/admin/login" class="login-form">
+        <div>
+          <label for="email" class="field-label" style="color:var(--ink-primary);">Email Admin</label>
+          <input id="email" name="email" type="email" value="admin@spk.local" required autocomplete="username" class="control-input" />
+        </div>
+        <div>
+          <label for="password" class="field-label" style="color:var(--ink-primary);">Kata Sandi</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi admin" class="control-input" />
+        </div>
+        <label class="checkbox-row" for="remember">
+          <input id="remember" name="remember" type="checkbox" value="1" />
+          <span>Ingat sesi masuk di peramban ini</span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Masuk ke Panel Admin</button>
+      </form>
+
+      <div class="demo-box">
+        <div style="font-weight:600; color:var(--ink-primary);">Akun Demo Presentasi EAS:</div>
+        <div class="font-num">Email: <strong style="color:var(--ink-primary);">admin@spk.local</strong></div>
+        <div class="font-num">Sandi: <strong style="color:var(--ink-primary);">admin123</strong></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="portal-footer" style="text-align:center;">
+    Sistem Pendukung Keputusan Pemilihan Provider Internet Rumah (FastAPI + SQLite + AHP &amp; SAW).
+  </footer>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get('error') === '1') {
+      document.getElementById('loginErrorBox').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 *.log
+.~lock.*
+laporan/Laporan Final Project SPK Rekomendasi Smartphone.docx.pdf
+laporan/*referensi*
+v2-laravel-rust/rust-engine/target/

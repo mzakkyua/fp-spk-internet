@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPK Pemilihan Provider Internet Rumah — AHP + SAW</title>
+  <title>SPK Pemilihan Provider Internet Rumah | Panel Admin &amp; Analis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/app.css" />
   <script src="/static/vendor/chart.umd.min.js" defer></script>
   <script src="/static/app.js" defer></script>
@@ -138,6 +141,7 @@
             <span class="dot dot-brand"></span>
             <span>#1: -</span>
           </div>
+          <a href="/" class="btn btn-secondary">Portal User</a>
           <button id="btnPresentationMode" type="button" class="btn btn-present" aria-pressed="false" title="Aktifkan Mode Presentasi untuk layar proyektor (tombol P)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="3" width="20" height="14" rx="2"></rect>
@@ -153,6 +157,9 @@
             </svg>
             <span>Muat Ulang</span>
           </button>
+          <form method="POST" action="/admin/logout" class="admin-only" style="margin:0;">
+            <button type="submit" class="btn btn-danger">Keluar</button>
+          </form>
         </div>
       </header>
 

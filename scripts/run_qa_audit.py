@@ -62,8 +62,12 @@ AUDIT_MANUAL_PATH = ROOT_DIR / "data" / "audit_hasil_manual.md"
 BAHAN_EAS_PATH = ROOT_DIR / "data" / "bahan_laporan_eas.md"
 QA_REPORT_PATH = ROOT_DIR / "data" / "qa_report.md"
 FRONTEND_PATH = ROOT_DIR / "frontend" / "index.html"
+FRONTEND_PORTAL_PATH = ROOT_DIR / "frontend" / "portal.html"
+FRONTEND_LOGIN_PATH = ROOT_DIR / "frontend" / "admin-login.html"
 FRONTEND_CSS_PATH = ROOT_DIR / "frontend" / "static" / "app.css"
 FRONTEND_JS_PATH = ROOT_DIR / "frontend" / "static" / "app.js"
+FRONTEND_PORTAL_CSS_PATH = ROOT_DIR / "frontend" / "static" / "portal.css"
+FRONTEND_PORTAL_JS_PATH = ROOT_DIR / "frontend" / "static" / "portal.js"
 FRONTEND_CHART_PATH = ROOT_DIR / "frontend" / "static" / "vendor" / "chart.umd.min.js"
 CATATAN_BELAJAR_PATH = ROOT_DIR / "CATATAN_BELAJAR.md"
 GEMINI_MD_PATH = ROOT_DIR / "GEMINI.md"
@@ -172,8 +176,12 @@ def run_audit() -> int:
             ROOT_DIR / "backend" / "database.py",
             ROOT_DIR / "backend" / "main.py",
             FRONTEND_PATH,
+            FRONTEND_PORTAL_PATH,
+            FRONTEND_LOGIN_PATH,
             FRONTEND_CSS_PATH,
             FRONTEND_JS_PATH,
+            FRONTEND_PORTAL_CSS_PATH,
+            FRONTEND_PORTAL_JS_PATH,
             FRONTEND_CHART_PATH,
             AUDIT_MANUAL_PATH,
             BAHAN_EAS_PATH,
@@ -370,14 +378,57 @@ def run_audit() -> int:
 
         def c3_1() -> str:
             r_root = client.get("/")
-            assert r_root.status_code == 200 and "SPK Pemilihan Provider Internet Rumah" in r_root.text
+            assert r_root.status_code == 200 and "Pilih Internet Rumah" in r_root.text
+            assert "Bricolage+Grotesque" in r_root.text and "Tanpa istilah rumit" not in r_root.text
+
+            # Uji POST /api/recommend (preset seimbang, hemat, filter, custom, validasi 0)
+            r_rec = client.post("/api/recommend", json={"profile": "seimbang"})
+            assert r_rec.status_code == 200 and r_rec.json()["recommendations"][0]["kode"] == "A50"
+            assert r_rec.json()["recommendations"][0]["reasons"]
+            r_hem = client.post("/api/recommend", json={"profile": "hemat"})
+            assert r_hem.status_code == 200 and r_hem.json()["recommendations"][0]["kode"] == "A31"
+            r_flt = client.post("/api/recommend", json={"profile": "seimbang", "max_budget": 260000})
+            assert r_flt.status_code == 200 and all(
+                x["harga_bulanan"] <= 260000 for x in r_flt.json()["recommendations"]
+            )
+            r_zero = client.post(
+                "/api/recommend",
+                json={
+                    "profile": "custom",
+                    "priorities": {"harga": 0, "area": 0, "kecepatan": 0, "tv": 0, "registrasi": 0},
+                },
+            )
+            assert r_zero.status_code == 400
+
+            # Uji proteksi Dual-Portal /admin -> /admin/login -> login -> /admin -> logout
+            r_guest = client.get("/admin", follow_redirects=False)
+            assert r_guest.status_code == 302 and "/admin/login" in r_guest.headers["location"]
+            r_login_pg = client.get("/admin/login")
+            assert r_login_pg.status_code == 200 and "Masuk Panel Admin SPK" in r_login_pg.text
+            r_bad = client.post(
+                "/admin/login",
+                json={"email": "admin@spk.local", "password": "salah"},
+                headers={"Accept": "application/json"},
+            )
+            assert r_bad.status_code == 401
+            r_ok = client.post(
+                "/admin/login",
+                json={"email": "admin@spk.local", "password": "admin123"},
+                headers={"Accept": "application/json"},
+            )
+            assert r_ok.status_code == 200
+            r_admin = client.get("/admin")
+            assert r_admin.status_code == 200 and "SPK Pemilihan Provider Internet Rumah" in r_admin.text
+            r_out = client.post("/admin/logout", follow_redirects=False)
+            assert r_out.status_code == 303
+
             r_health = client.get("/api/health")
             assert r_health.status_code == 200
             h = r_health.json()
             assert h["total_alternatives"] == 50 and h["ahp_consistent"] is True and abs(h["ahp_cr"] - 0.0631) < TOL_4D
             r_crit = client.get("/api/criteria")
             assert r_crit.status_code == 200 and len(r_crit.json()["criteria"]) == 5
-            return "TestClient GET /, /api/health, /api/criteria -> 200 OK (50 alternatif, CR=0.0631)."
+            return "TestClient Dual-Portal (/, /api/recommend, /admin auth, /api/health, /api/criteria) -> PASS (50 alternatif, CR=0.0631)."
 
         def c3_2() -> str:
             r_list = client.get("/api/alternatives?provider=Biznet")
@@ -501,13 +552,32 @@ def run_audit() -> int:
 
         def c3_6() -> str:
             html = FRONTEND_PATH.read_text(encoding="utf-8")
+            portal_html = FRONTEND_PORTAL_PATH.read_text(encoding="utf-8")
+            login_html = FRONTEND_LOGIN_PATH.read_text(encoding="utf-8")
             css = FRONTEND_CSS_PATH.read_text(encoding="utf-8")
             js = FRONTEND_JS_PATH.read_text(encoding="utf-8")
+            portal_css = FRONTEND_PORTAL_CSS_PATH.read_text(encoding="utf-8")
+            portal_js = FRONTEND_PORTAL_JS_PATH.read_text(encoding="utf-8")
 
-            # 0. Cek 100% Offline-Safe (Zero external CDN URLs + static endpoints 200 OK)
-            for fname, body in (("index.html", html), ("app.css", css), ("app.js", js)):
-                assert not re.search(r"https?://", body), f"URL CDN eksternal ditemukan di {fname}!"
-            for static_url in ("/static/app.css", "/static/app.js", "/static/vendor/chart.umd.min.js"):
+            # 0. Cek seluruh JS/CSS/Chart.js lokal (bebas CDN framework) & Google Fonts terpasang
+            banned_cdn = r"cdn\.jsdelivr\.net|cdn\.tailwindcss\.com|unpkg\.com|cdnjs\.cloudflare\.com"
+            for fname, body in (
+                ("index.html", html),
+                ("portal.html", portal_html),
+                ("admin-login.html", login_html),
+                ("app.css", css),
+                ("app.js", js),
+                ("portal.css", portal_css),
+                ("portal.js", portal_js),
+            ):
+                assert not re.search(banned_cdn, body), f"URL CDN JS/CSS dilarang ditemukan di {fname}!"
+            for static_url in (
+                "/static/app.css",
+                "/static/app.js",
+                "/static/portal.css",
+                "/static/portal.js",
+                "/static/vendor/chart.umd.min.js",
+            ):
                 rs = client.get(static_url)
                 assert rs.status_code == 200 and len(rs.content) > 500, f"Static asset gagal: {static_url}"
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Belajar Visual AHP &amp; Skala Saaty — SPK Provider ISP</title>
+  <title>Belajar Visual AHP &amp; Uji Konsistensi (Detail) — SPK Provider ISP</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -33,103 +33,47 @@
       line-height: 1.5;
       accent-color: var(--primary);
     }
-    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
-    .header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .header { border-bottom: 1px solid var(--border); padding-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
     h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
     h2 { margin: 0; font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; }
     .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .box {
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .white-tile {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: var(--card);
-    }
-    .btn {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .box { background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .white-tile { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--card); }
+    .btn { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .btn:hover { background: var(--subtle); }
     .btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     .btn-ok { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
     .btn-err { border-color: var(--err); color: var(--err); background: var(--err-bg); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; align-items: start; }
     .col-7 { grid-column: span 7; }
     .col-5 { grid-column: span 5; }
-    .balance-track {
-      height: 22px;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      border: 1px solid var(--border);
-      background: var(--card);
-    }
-    .balance-seg {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      transition: width 150ms ease;
-    }
+    .balance-track { height: 22px; border-radius: 999px; overflow: hidden; display: flex; border: 1px solid var(--border); background: var(--card); }
+    .balance-seg { height: 100%; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 12px; font-weight: 700; transition: width 150ms ease; }
     input[type="range"] { width: 100%; cursor: pointer; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { border: 1px solid var(--border); padding: 8px 6px; text-align: center; }
     th { background: var(--subtle); color: var(--muted); font-weight: 700; }
     .heat-cell { cursor: pointer; font-weight: 700; }
-    .heat-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px; }
-    .bar-track { height: 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: hidden; }
+    .heat-cell:hover, .heat-cell.selected { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .bar-track { height: 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 220ms ease; }
     .gauge-wrap { position: relative; height: 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: hidden; }
     .gauge-marker { position: absolute; top: 0; bottom: 0; left: 33.3%; width: 2px; background: var(--ink); }
     .hidden { display: none !important; }
-    @media (max-width: 820px) {
-      .grid-2, .grid-5 { grid-template-columns: 1fr; }
+    .cv-row { cursor: pointer; }
+    .cv-row:hover { background: var(--card); }
+    .cv-row.active-row { background: #eff6ff; font-weight: 700; }
+    @media (max-width: 860px) {
+      .grid-2, .grid-4, .grid-5 { grid-template-columns: 1fr; }
       .col-7, .col-5 { grid-column: span 12; }
     }
   </style>
@@ -138,32 +82,30 @@
   <div class="container">
     <header class="header">
       <div>
-        <h1>Belajar Visual AHP &amp; Skala Saaty (Dari Nol, Tanpa Pusing Rumus)</h1>
-        <p class="sub">Alat bantu belajar kelompok SPK Topik 12 (100% offline — bisa langsung dibuka di browser). Semua angka memakai data asli <strong>Siregar &amp; Wulandari (2021)</strong>.</p>
+        <h1>Belajar Visual AHP, Matriks 5&times;5 &amp; Uji Konsistensi (Detail)</h1>
+        <p class="sub">Alat bantu belajar kelompok SPK Topik 12 (100% offline — buka langsung di browser). Data asli <strong>Tabel 2 Siregar &amp; Wulandari (2021)</strong>.</p>
       </div>
       <div style="display:flex;gap:8px;">
         <span class="pill mono">5 Kriteria ISP</span>
-        <span class="pill mono" style="color:var(--ok);border-color:#a7f3d0;background:var(--ok-bg);">CR Default = 0.0631</span>
+        <span class="pill mono" style="color:var(--ok);border-color:#a7f3d0;background:var(--ok-bg);">CR = 0.0631</span>
       </div>
     </header>
 
-    <!-- BAGIAN 1: SKALA SAATY -->
+    <!-- 1. SKALA SAATY -->
     <section class="card">
       <div class="row">
         <div>
           <h2>1. Skala Saaty 1–9: Bandingkan 2 Kriteria (Seperti Timbangan)</h2>
-          <p class="sub">AHP tidak menyuruh kita langsung menebak persentase 5 kriteria sekaligus—cukup bandingkan <strong>2 kriteria</strong> tiap kali memakai skala 1–9.</p>
+          <p class="sub">AHP memecah penilaian jadi <strong>1 lawan 1</strong>. Geser slider untuk melihat nilai maju (a<sub>ij</sub>) dan kebalikannya (1 / a<sub>ij</sub>).</p>
         </div>
         <button id="btnResetSaaty" type="button" class="btn">Reset Contoh (C1 vs C4)</button>
       </div>
-
       <div class="box" style="display:flex;flex-direction:column;gap:14px;">
         <div class="row" style="font-size:14px;font-weight:700;">
           <span style="color:var(--c1);">C1 · Harga Bulanan</span>
-          <span id="saatySummaryBadge" class="pill mono">C1 Harga 5× lebih penting</span>
+          <span id="saatySummaryBadge" class="pill mono">C1 Harga 5&times; lebih penting</span>
           <span style="color:var(--c4);">C4 · TV Kabel</span>
         </div>
-
         <div>
           <div class="balance-track">
             <div id="barLeft" class="balance-seg mono" style="width:83%;background:var(--c1);">83%</div>
@@ -174,7 +116,6 @@
             <span>9 (C1 Mutlak)</span><span>5</span><span>3</span><span>1 (Sama)</span><span>3</span><span>5</span><span>9 (C4 Mutlak)</span>
           </div>
         </div>
-
         <div class="grid-2" style="font-size:12.5px;">
           <div class="white-tile">
             <div style="color:var(--muted);">Nilai di Matriks (C1 dibanding C4):</div>
@@ -184,11 +125,10 @@
           <div class="white-tile">
             <div style="color:var(--muted);">Kebalikannya / Resiprokal (C4 dibanding C1):</div>
             <div id="saatyRecip" class="mono" style="font-size:20px;font-weight:800;color:var(--c4);margin:2px 0;">1 / 5 = 0.200</div>
-            <div>Otomatis <strong>1 dibagi angka sebelah</strong>! Jadi kita cukup mengisi separuh atas matriks saja.</div>
+            <div>Otomatis <strong>1 dibagi angka sebelah</strong>! Jadi cukup isi separuh atas matriks.</div>
           </div>
         </div>
       </div>
-
       <div class="grid-5" style="font-size:12px;">
         <div class="box" style="padding:10px;"><strong class="mono" style="color:var(--primary);">1</strong> · Sama penting</div>
         <div class="box" style="padding:10px;"><strong class="mono" style="color:var(--primary);">3</strong> · Sedikit lebih penting</div>
@@ -196,25 +136,22 @@
         <div class="box" style="padding:10px;"><strong class="mono" style="color:var(--primary);">7</strong> · Sangat lebih penting</div>
         <div class="box" style="padding:10px;"><strong class="mono" style="color:var(--primary);">9</strong> · Mutlak lebih penting</div>
       </div>
-      <p class="sub" style="margin:0;"><strong>Kenapa di proyek kita angkanya koma (misal <code class="mono">1.668</code> atau <code class="mono">4.723</code>)?</strong> Karena di jurnal Siregar &amp; Wulandari (2021), jawaban banyak responden kuesioner 1–9 digabung memakai rata-rata geometrik.</p>
     </section>
 
-    <!-- BAGIAN 2: HEATMAP 5x5 -> GRAFIK BOBOT -->
+    <!-- 2. MATRIKS 5x5 -> NORMALISASI -> BOBOT -->
     <section class="card">
       <div class="row">
         <div>
-          <h2>2. Dari Matriks 5&times;5 Menjadi Grafik Bobot (Klik Langkah 1 &rarr; 2 &rarr; 3)</h2>
-          <p class="sub">Klik tiap tombol langkah dan klik kotak warna mana saja di matriks untuk melihat arti dan hitungannya.</p>
+          <h2>2. Bedah Detail Matriks 5&times;5 &rarr; Normalisasi &rarr; Bobot Prioritas (w)</h2>
+          <p class="sub">Klik <strong>Langkah 1 &rarr; 2 &rarr; 3</strong> dan klik <strong>kotak angka mana saja</strong> untuk melihat rumus pembagian kolom &amp; rata-rata barisnya.</p>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button data-step="1" type="button" class="btn step-btn active">Langkah 1: Matriks Mentah</button>
-          <button data-step="2" type="button" class="btn step-btn">Langkah 2: Bagi Total Kolom</button>
-          <button data-step="3" type="button" class="btn step-btn">Langkah 3: Rata-rata = Bobot!</button>
+          <button data-step="1" type="button" class="btn step-btn active">1. Matriks Mentah (A)</button>
+          <button data-step="2" type="button" class="btn step-btn">2. Normalisasi (Bagi Kolom)</button>
+          <button data-step="3" type="button" class="btn step-btn">3. Rata-rata = Bobot (w)</button>
         </div>
       </div>
-
       <div id="stepExplain" class="box" style="padding:12px 14px;font-size:13px;"></div>
-
       <div class="grid-12">
         <div class="col-7" style="overflow-x:auto;">
           <table class="mono">
@@ -226,46 +163,38 @@
                 <th>C3<br><span style="font-weight:500;">Speed</span></th>
                 <th>C4<br><span style="font-weight:500;">TV</span></th>
                 <th>C5<br><span style="font-weight:500;">Reg</span></th>
-                <th id="thWeightCol" class="hidden" style="color:var(--primary);">Bobot (w)</th>
+                <th id="thRowSumCol" class="hidden">Jml Baris</th>
+                <th id="thWeightCol" class="hidden" style="color:var(--primary);">Bobot w (&divide;5)</th>
               </tr>
             </thead>
             <tbody id="heatmapBody"></tbody>
           </table>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted);">
-            <span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:rgba(30,64,175,0.28);vertical-align:middle;margin-right:4px;"></span>Baris lebih penting (&gt; 1)</span>
-            <span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--subtle);border:1px solid var(--border);vertical-align:middle;margin-right:4px;"></span>Diagonal (1.00)</span>
-            <span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:rgba(217,119,6,0.20);vertical-align:middle;margin-right:4px;"></span>Kebalikan / Resiprokal (&lt; 1)</span>
-          </div>
         </div>
-
         <div class="col-5" style="display:flex;flex-direction:column;gap:14px;">
           <div id="cellInspector" class="box" style="font-size:12.5px;"></div>
           <div class="box" style="display:flex;flex-direction:column;gap:10px;">
-            <div class="row" style="font-size:13px;font-weight:700;">
-              <span>Grafik Bobot Prioritas AHP</span>
-              <span class="mono" style="font-size:12px;color:var(--muted);">Total = 100%</span>
-            </div>
-            <div id="weightsBarChart" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <div class="row" style="font-size:13px;font-weight:700;"><span>Grafik Bobot Prioritas (w)</span><span class="mono" style="font-size:12px;color:var(--muted);">&Sigma;w = 1.00000</span></div>
+            <div id="weightsBarChart" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- BAGIAN 3: UJI KONSISTENSI CR -->
+    <!-- 3. UJI KONSISTENSI DETAIL -->
     <section class="card">
       <div class="row">
         <div>
-          <h2>3. Uji Konsistensi (CR &le; 0,10): "Tes Apakah Penilaian Kita Plin-Plan?"</h2>
-          <p class="sub">Kalau <strong>Harga &gt; Area</strong> dan <strong>Area &gt; Speed</strong>, maka logisnya <strong>Harga &gt; Speed</strong>. Geser slider di bawah untuk melihat jarum CR bergerak!</p>
+          <h2>3. Bedah Detail Perhitungan Uji Konsistensi: WS &rarr; CV &rarr; &lambda;<sub>maks</sub> &rarr; CI &rarr; CR</h2>
+          <p class="sub">Klik kriteria <strong>C1–C5</strong> atau geser slider untuk melihat setiap langkah perkalian matriks &times; bobot sampai nilai akhir CR secara live.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnCrGood" type="button" class="btn btn-ok">Data Proyek (Konsisten)</button>
-          <button id="btnCrBad" type="button" class="btn btn-err">Simulasi Plin-Plan (Ditolak)</button>
+          <button id="btnCrGood" type="button" class="btn btn-ok">Data Proyek (CR = 0.0631)</button>
+          <button id="btnCrBad" type="button" class="btn btn-err">Simulasi Plin-Plan (CR = 1.7631)</button>
         </div>
       </div>
 
       <div class="grid-12">
-        <div class="col-7 box" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="col-7 box" style="display:flex;flex-direction:column;gap:12px;">
           <div style="display:flex;justify-content:center;">
             <svg viewBox="0 0 360 175" style="width:100%;max-width:390px;height:auto;" role="img" aria-label="Diagram segitiga logika konsistensi">
               <line x1="180" y1="36" x2="72" y2="132" stroke="#059669" stroke-width="2.5" />
@@ -285,11 +214,11 @@
           <div>
             <div class="row" style="font-size:12.5px;margin-bottom:4px;">
               <label for="c1c3Slider" style="font-weight:600;">Ubah nilai C1 (Harga) vs C3 (Kecepatan):</label>
-              <strong id="c1c3Val" class="mono" style="color:var(--primary);">1.826×</strong>
+              <strong id="c1c3Val" class="mono" style="color:var(--primary);">1.826&times;</strong>
             </div>
             <input id="c1c3Slider" type="range" min="0" max="16" step="1" value="9" />
             <div class="row mono" style="font-size:11px;color:var(--muted);">
-              <span>1/9 (Kontradiktif!)</span><span>1 (Sama)</span><span>4.5 (Ideal)</span><span>9</span>
+              <span>1/9 (Plin-Plan!)</span><span>1 (Sama)</span><span>4.5 (Ideal)</span><span>9</span>
             </div>
           </div>
         </div>
@@ -299,9 +228,9 @@
             <strong style="font-size:13px;">Meteran Consistency Ratio (CR)</strong>
             <span id="crStatusBadge" class="pill" style="background:var(--ok);color:#ffffff;border-color:var(--ok);">KONSISTEN</span>
           </div>
-          <div style="text-align:center;padding:6px 0;">
+          <div style="text-align:center;padding:4px 0;">
             <div id="crBigVal" class="mono" style="font-size:32px;font-weight:800;color:var(--ok);">0.0631</div>
-            <div style="font-size:12px;color:var(--muted);">Batas toleransi Saaty: <strong class="mono" style="color:var(--ink);">0.1000 (10%)</strong></div>
+            <div style="font-size:12px;color:var(--muted);">Syarat Saaty: <strong class="mono" style="color:var(--ink);">CR &le; 0.1000 (10%)</strong></div>
           </div>
           <div>
             <div class="gauge-wrap">
@@ -312,12 +241,90 @@
               <span>0.00</span><strong style="color:var(--ink);">0.10 (Batas)</strong><span>&ge; 0.30</span>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px;">
-            <div class="white-tile" style="padding:8px;"><div style="color:var(--muted);">&lambda; maks</div><strong id="crLambda" class="mono">5.2825</strong></div>
-            <div class="white-tile" style="padding:8px;"><div style="color:var(--muted);">CI</div><strong id="crCi" class="mono">0.0706</strong></div>
-            <div class="white-tile" style="padding:8px;"><div style="color:var(--muted);">RI (n=5)</div><strong class="mono">1.12</strong></div>
-          </div>
           <p id="crExplainText" style="margin:0;font-size:12.5px;color:var(--muted);"></p>
+        </div>
+      </div>
+
+      <!-- WS & CV Row Breakdown -->
+      <div class="box" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="row">
+          <div>
+            <h3>Langkah A &amp; B: Bedah Perkalian Baris Matriks &times; Bobot (WS &rarr; CV)</h3>
+            <p class="sub" style="margin-top:2px;">Klik tombol kriteria C1–C5 untuk melihat 5 suku perkaliannya secara rinci:</p>
+          </div>
+          <div id="wsRowButtons" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div id="wsMultiplyCards" class="grid-5 mono" style="font-size:12px;"></div>
+        <div id="wsRowResult" class="white-tile mono" style="font-size:12.5px;line-height:1.7;"></div>
+        <div style="overflow-x:auto;">
+          <table class="mono">
+            <thead>
+              <tr>
+                <th style="text-align:left;font-family:inherit;">Kriteria (Klik baris untuk bedah)</th>
+                <th style="text-align:right;">Bobot (w<sub>i</sub>)</th>
+                <th style="text-align:right;">Weighted Sum (WS<sub>i</sub>)</th>
+                <th style="text-align:right;">CV<sub>i</sub> = WS / w</th>
+                <th style="text-align:left;font-family:inherit;">Jarak ke Ideal (n=5)</th>
+              </tr>
+            </thead>
+            <tbody id="cvTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4-Step Pipeline -->
+      <div class="grid-4" style="font-size:12.5px;">
+        <div class="box" style="padding:14px;">
+          <strong style="color:var(--primary);">Tahap 1 · &lambda;<sub>maks</sub></strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Rata-rata 5 angka CV:</div>
+          <div id="pipeLmaxFormula" class="mono" style="margin-top:4px;"></div>
+          <div id="pipeLmaxVal" class="mono" style="font-size:20px;font-weight:800;margin-top:4px;"></div>
+        </div>
+        <div class="box" style="padding:14px;">
+          <strong style="color:var(--primary);">Tahap 2 · CI</strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Jarak meleset dari n = 5:</div>
+          <div id="pipeCiFormula" class="mono" style="margin-top:4px;"></div>
+          <div id="pipeCiVal" class="mono" style="font-size:20px;font-weight:800;margin-top:4px;"></div>
+        </div>
+        <div class="box" style="padding:14px;">
+          <strong style="color:var(--primary);">Tahap 3 · RI Saaty</strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Nilai acak tabel (n = 5):</div>
+          <div class="mono" style="margin-top:4px;">Tabel Saaty (n=5)</div>
+          <div class="mono" style="font-size:20px;font-weight:800;margin-top:4px;">1.1200</div>
+        </div>
+        <div class="box" style="padding:14px;">
+          <strong style="color:var(--primary);">Tahap 4 · CR = CI / RI</strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Rasio konsistensi akhir:</div>
+          <div id="pipeCrFormula" class="mono" style="margin-top:4px;"></div>
+          <div id="pipeCrVal" class="mono" style="font-size:20px;font-weight:800;margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <!-- CR 0.0631 vs 0.0794 -->
+      <div class="box" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row">
+          <h3>Kenapa PDF Jurnal Asli Tertulis CR = 0.0794, tapi Aplikasi Kita CR = 0.0631?</h3>
+          <span class="mono" style="font-size:12px;font-weight:700;color:var(--ok);">Bobot w 100% Sama · Keduanya Konsisten!</span>
+        </div>
+        <div class="grid-2" style="font-size:12px;">
+          <div class="white-tile">
+            <strong style="color:var(--primary);">Cara Aplikasi Kita (Slide Dosen 03-06-MCDM.pdf)</strong>
+            <div style="color:var(--muted);margin:4px 0;">Pakai <strong>Rata-rata Consistency Vector (CV)</strong>:</div>
+            <div class="mono" style="line-height:1.65;">
+              &lambda;<sub>maks</sub> = (5.34648 + 5.52810 + 5.30086 + 5.11447 + 5.12279) / 5 = <strong>5.2825</strong><br/>
+              CI = (5.2825 &minus; 5) / 4 = <strong>0.0706</strong><br/>
+              CR = 0.0706 / 1.12 = <strong style="color:var(--ok);">0.0631 (&le; 0.10 KONSISTEN)</strong>
+            </div>
+          </div>
+          <div class="white-tile">
+            <strong>Cara PDF Jurnal Siregar &amp; Wulandari (Hal. 181)</strong>
+            <div style="color:var(--muted);margin:4px 0;">Pakai <strong>Rumus Singkat (Jumlah Kolom &times; Bobot w)</strong>:</div>
+            <div class="mono" style="line-height:1.65;">
+              &lambda;<sub>maks</sub> = (2.72038&times;0.33435) + (3.59599&times;0.29655) + (6.05307&times;0.21628) + (15.74554&times;0.07202) + (11.59125&times;0.08080) = <strong>5.3557</strong><br/>
+              CI = (5.3557 &minus; 5) / 4 = <strong>0.0889</strong><br/>
+              CR = 0.0889 / 1.12 = <strong style="color:var(--ok);">0.0794 (&le; 0.10 KONSISTEN)</strong>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -349,13 +356,15 @@
       const n = mat.length;
       const colSums = Array.from({ length: n }, (_, j) => mat.reduce((acc, r) => acc + r[j], 0));
       const norm = mat.map(r => r.map((v, j) => v / colSums[j]));
-      const weights = norm.map(r => r.reduce((a, b) => a + b, 0) / n);
-      const ws = mat.map(r => r.reduce((acc, v, j) => acc + v * weights[j], 0));
+      const rowSumsNorm = norm.map(r => r.reduce((a, b) => a + b, 0));
+      const weights = rowSumsNorm.map(s => s / n);
+      const wsTerms = mat.map(r => r.map((v, j) => v * weights[j]));
+      const ws = wsTerms.map(r => r.reduce((a, b) => a + b, 0));
       const cv = ws.map((v, i) => v / weights[i]);
       const lmax = cv.reduce((a, b) => a + b, 0) / n;
       const ci = (lmax - n) / (n - 1);
       const cr = ci / 1.12;
-      return { colSums, norm, weights, ws, cv, lmax, ci, cr };
+      return { colSums, norm, rowSumsNorm, weights, wsTerms, ws, cv, lmax, ci, cr };
     }
     const SAATY_WORDS = {
       1: 'Sama penting (skala 1)', 2: 'Antara sama & sedikit lebih penting (skala 2)',
@@ -368,17 +377,14 @@
       const raw = Number(document.getElementById('saatySlider').value);
       let fwd, leftPct, rightPct, summary, meaning;
       if (raw === 0) {
-        fwd = 1; leftPct = 50; rightPct = 50;
-        summary = 'C1 & C4 Sama Penting (1:1)';
+        fwd = 1; leftPct = 50; rightPct = 50; summary = 'C1 & C4 Sama Penting (1:1)';
         meaning = 'Artinya: <strong>Harga</strong> dan <strong>TV Kabel</strong> dinilai <strong>Sama penting (skala 1)</strong>.';
       } else if (raw < 0) {
-        const s = Math.abs(raw) + 1;
-        fwd = s; leftPct = Math.round((s / (s + 1)) * 100); rightPct = 100 - leftPct;
+        const s = Math.abs(raw) + 1; fwd = s; leftPct = Math.round((s / (s + 1)) * 100); rightPct = 100 - leftPct;
         summary = `C1 Harga ${s}× lebih penting`;
         meaning = `Artinya: <strong>Harga (C1)</strong> dinilai <strong>${SAATY_WORDS[s]}</strong> dibanding TV Kabel (C4).`;
       } else {
-        const s = raw + 1;
-        fwd = 1 / s; rightPct = Math.round((s / (s + 1)) * 100); leftPct = 100 - rightPct;
+        const s = raw + 1; fwd = 1 / s; rightPct = Math.round((s / (s + 1)) * 100); leftPct = 100 - rightPct;
         summary = `C4 TV Kabel ${s}× lebih penting`;
         meaning = `Artinya: <strong>TV Kabel (C4)</strong> dinilai <strong>${SAATY_WORDS[s]}</strong> dibanding Harga (C1).`;
       }
@@ -392,11 +398,12 @@
       document.getElementById('saatyMeaning').innerHTML = meaning;
     }
 
+    let currentStep = 1, selectedCell = [0, 3];
     const ahpBase = calcAhp(BASE_MATRIX);
     const STEP_TEXTS = {
-      1: '<strong>Langkah 1 (Matriks Mentah):</strong> Tabel perbandingan 5 kriteria dari Siregar &amp; Wulandari (2021). Sel <strong>biru</strong> berarti baris lebih penting dari kolom; sel <strong>oranye</strong> kebalikannya (1/nilai). Baris paling bawah adalah Total Kolom.',
-      2: '<strong>Langkah 2 (Normalisasi Kolom):</strong> Setiap angka dibagi <strong>Total Kolomnya</strong> sehingga berubah menjadi proporsi (%) dan jumlah setiap kolom pasti <strong>100% (1.000)</strong>.',
-      3: '<strong>Langkah 3 (Rata-rata Baris = Bobot w):</strong> Ambil rata-rata 5 angka pada tiap baris. Hasilnya langsung menjadi <strong>Bobot Prioritas (w)</strong> seperti pada grafik batang di sebelah kanan!',
+      1: '<strong>Langkah 1 (Matriks Mentah A):</strong> Semua hasil tanding 1 lawan 1 antar 5 kriteria dicatat di sini. Baris paling bawah adalah <strong>Total Kolom</strong>.',
+      2: '<strong>Langkah 2 (Normalisasi Kolom):</strong> Setiap kotak dibagi <strong>Total Kolomnya</strong>. Contoh sel (C1, C4): <code class="mono">4.72266 / 15.74554 = 0.29994 (29.99%)</code>. Jumlah tiap kolom pasti <strong>1.0000</strong>.',
+      3: '<strong>Langkah 3 (Rata-rata Baris = Bobot w):</strong> Jumlahkan 5 angka ternormalisasi per baris lalu <strong>bagi 5</strong> untuk mendapatkan <strong>Bobot Prioritas (w)</strong>.',
     };
     function heatStyle(val, isDiag, step) {
       if (step === 1) {
@@ -407,49 +414,90 @@
       return `background:rgba(5,150,105,${Math.min(0.38, 0.06 + val * 0.72).toFixed(2)});`;
     }
     function renderHeatmap(step) {
+      currentStep = step;
       document.getElementById('stepExplain').innerHTML = STEP_TEXTS[step];
+      document.getElementById('thRowSumCol').classList.toggle('hidden', step !== 3);
       document.getElementById('thWeightCol').classList.toggle('hidden', step !== 3);
       document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === step));
       const tbody = document.getElementById('heatmapBody');
       tbody.innerHTML = CRITERIA.map((rc, i) => {
         const cells = CRITERIA.map((_, j) => {
           const rv = BASE_MATRIX[i][j], nv = ahpBase.norm[i][j];
-          return `<td data-i="${i}" data-j="${j}" class="heat-cell" style="${heatStyle(step === 1 ? rv : nv, i === j, step)}">${step === 1 ? rv.toFixed(2) : (nv * 100).toFixed(1) + '%'}</td>`;
+          const sel = selectedCell[0] === i && selectedCell[1] === j ? 'selected' : '';
+          return `<td data-i="${i}" data-j="${j}" class="heat-cell ${sel}" style="${heatStyle(step === 1 ? rv : nv, i === j, step)}">${step === 1 ? rv.toFixed(3) : nv.toFixed(4)}</td>`;
         }).join('');
-        const wCell = step === 3 ? `<td style="background:#eff6ff;color:var(--primary);font-weight:800;">${(ahpBase.weights[i] * 100).toFixed(2)}%</td>` : '';
-        return `<tr><td style="text-align:left;background:var(--subtle);font-family:inherit;font-weight:700;white-space:nowrap;">${rc.code} · ${rc.name.split(' ')[0]}</td>${cells}${wCell}</tr>`;
-      }).join('') + `<tr style="background:var(--subtle);font-weight:800;"><td style="text-align:left;font-family:inherit;">${step === 1 ? 'Total Kolom' : 'Total = 100%'}</td>${ahpBase.colSums.map(s => `<td>${step === 1 ? s.toFixed(2) : '100%'}</td>`).join('')}${step === 3 ? '<td style="color:var(--primary);">100%</td>' : ''}</tr>`;
-      tbody.querySelectorAll('.heat-cell').forEach(c => c.addEventListener('click', () => inspectCell(Number(c.dataset.i), Number(c.dataset.j))));
+        const extra = step === 3 ? `<td style="background:var(--subtle);color:var(--muted);">${ahpBase.rowSumsNorm[i].toFixed(4)}</td><td style="background:#eff6ff;color:var(--primary);font-weight:800;">${ahpBase.weights[i].toFixed(5)}</td>` : '';
+        return `<tr><td style="text-align:left;background:var(--subtle);font-family:inherit;font-weight:700;white-space:nowrap;">${rc.code} · ${rc.name.split(' ')[0]}</td>${cells}${extra}</tr>`;
+      }).join('') + `<tr style="background:var(--subtle);font-weight:800;"><td style="text-align:left;font-family:inherit;">Total Kolom</td>${ahpBase.colSums.map(s => `<td>${step === 1 ? s.toFixed(3) : '1.0000'}</td>`).join('')}${step === 3 ? '<td>5.0000</td><td style="color:var(--primary);">1.00000</td>' : ''}</tr>`;
+      tbody.querySelectorAll('.heat-cell').forEach(c => c.addEventListener('click', () => {
+        selectedCell = [Number(c.dataset.i), Number(c.dataset.j)];
+        renderHeatmap(currentStep); inspectCell(selectedCell[0], selectedCell[1]);
+      }));
     }
     function inspectCell(i, j) {
       const rC = CRITERIA[i], cC = CRITERIA[j], raw = BASE_MATRIX[i][j], colSum = ahpBase.colSums[j], norm = ahpBase.norm[i][j], w = ahpBase.weights[i];
-      const makna = i === j
-        ? `<strong>${rC.name}</strong> dibanding dirinya sendiri &rarr; selalu <strong>1.00</strong>.`
-        : raw > 1
-        ? `<strong>${rC.name} (${rC.code})</strong> dinilai <strong>${raw.toFixed(2)}&times; lebih penting</strong> daripada ${cC.name} (${cC.code}).`
-        : `Kebalikan (${cC.code} vs ${rC.code}): <code class="mono">1 / ${(1/raw).toFixed(2)} = ${raw.toFixed(2)}</code>.`;
+      const rowNormStr = ahpBase.norm[i].map(v => v.toFixed(4)).join(' + ');
+      const makna = i === j ? `<strong>${rC.name}</strong> vs dirinya sendiri &rarr; <strong>1.00000</strong>.`
+        : raw > 1 ? `<strong>${rC.name} (${rC.code})</strong> dinilai <strong>${raw.toFixed(3)}&times; lebih penting</strong> daripada ${cC.name} (${cC.code}).`
+        : `Resiprokal (${cC.code} vs ${rC.code}): <code class="mono">1 / ${(1/raw).toFixed(5)} = ${raw.toFixed(5)}</code>.`;
       document.getElementById('cellInspector').innerHTML = `
-        <div style="font-weight:800;color:var(--primary);margin-bottom:4px;">Sel (${rC.code} vs ${cC.code})</div>
-        <div>${makna}</div>
-        <div class="mono" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
-          <div>• Normalisasi: ${raw.toFixed(3)} / ${colSum.toFixed(3)} = <strong style="color:var(--ink);">${(norm * 100).toFixed(2)}%</strong></div>
-          <div>• Bobot ${rC.code} (rata-rata baris): <strong style="color:var(--primary);">${(w * 100).toFixed(2)}% (${w.toFixed(5)})</strong></div>
+        <div style="font-weight:800;color:var(--primary);margin-bottom:4px;">Bedah Sel (${rC.code}, ${cC.code}) &amp; Baris ${rC.code}</div>
+        <div style="margin-bottom:8px;">${makna}</div>
+        <div class="white-tile mono" style="font-size:12px;line-height:1.65;">
+          <div><strong style="font-family:inherit;color:var(--muted);">Normalisasi:</strong> ${raw.toFixed(5)} &divide; ${colSum.toFixed(5)} = <strong style="color:var(--ok);">${norm.toFixed(5)}</strong></div>
+          <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);"><strong style="font-family:inherit;color:var(--muted);">Rata-rata baris ${rC.code}:</strong><br/>(${rowNormStr}) &divide; 5 = ${ahpBase.rowSumsNorm[i].toFixed(5)} &divide; 5 = <strong style="color:var(--primary);">${w.toFixed(5)} (${(w*100).toFixed(2)}%)</strong></div>
         </div>`;
     }
     function renderWeightsChart() {
       document.getElementById('weightsBarChart').innerHTML = [0, 1, 2, 4, 3].map(idx => {
         const c = CRITERIA[idx], w = ahpBase.weights[idx];
-        return `<div><div class="row" style="font-size:12px;margin-bottom:3px;"><strong>${c.code} · ${c.name}</strong><span class="mono"><strong>${(w*100).toFixed(2)}%</strong> <span style="color:var(--muted);">(${w.toFixed(4)})</span></span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((w/0.35)*100)}%;background:${c.color};"></div></div></div>`;
+        return `<div><div class="row" style="font-size:12px;margin-bottom:3px;"><strong>${c.code} · ${c.name}</strong><span class="mono"><strong>${(w*100).toFixed(2)}%</strong> <span style="color:var(--muted);">(${w.toFixed(5)})</span></span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((w/0.35)*100)}%;background:${c.color};"></div></div></div>`;
       }).join('');
     }
+
     const C1C3_STEPS = [1/9, 1/7, 1/5, 1/4, 1/3, 1/2, 1/1.5, 1.0, 1.5, 1.82552, 2.5, 3.5, 4.5, 5.5, 6.5, 8.0, 9.0];
+    let activeMatrix = BASE_MATRIX.map(r => [...r]), selectedWsRow = 0;
+
+    function renderWsDetail(mat, res) {
+      document.getElementById('wsRowButtons').innerHTML = CRITERIA.map((c, idx) =>
+        `<button data-ws-row="${idx}" type="button" class="btn mono ${idx === selectedWsRow ? 'active' : ''}">${c.code}</button>`
+      ).join('');
+      document.querySelectorAll('[data-ws-row]').forEach(b => b.addEventListener('click', () => {
+        selectedWsRow = Number(b.dataset.wsRow); renderWsDetail(activeMatrix, calcAhp(activeMatrix));
+      }));
+      const i = selectedWsRow, rc = CRITERIA[i];
+      document.getElementById('wsMultiplyCards').innerHTML = CRITERIA.map((cc, j) => `
+        <div class="white-tile" style="padding:10px;text-align:center;">
+          <div style="font-family:inherit;color:var(--muted);font-size:11px;">a<sub>${i+1}${j+1}</sub> &times; w<sub>${j+1}</sub> (${cc.code})</div>
+          <div style="margin:3px 0;">${mat[i][j].toFixed(3)} &times; ${res.weights[j].toFixed(4)}</div>
+          <strong style="color:var(--primary);">= ${res.wsTerms[i][j].toFixed(5)}</strong>
+        </div>`).join('');
+      const sumTerms = res.wsTerms[i].map(v => v.toFixed(5)).join(' + ');
+      document.getElementById('wsRowResult').innerHTML = `
+        <div><strong style="font-family:inherit;color:var(--primary);">Baris ${rc.code} (${rc.name}):</strong></div>
+        <div>1. <strong>WS<sub>${i+1}</sub></strong> = ${sumTerms} = <strong style="color:var(--primary);">${res.ws[i].toFixed(5)}</strong></div>
+        <div>2. <strong>CV<sub>${i+1}</sub></strong> = ${res.ws[i].toFixed(5)} &divide; ${res.weights[i].toFixed(5)} = <strong>${res.cv[i].toFixed(5)}</strong> <span style="font-family:inherit;color:var(--muted);">(ideal = 5.00000)</span></div>`;
+      document.getElementById('cvTableBody').innerHTML = CRITERIA.map((c, idx) => {
+        const diff = res.cv[idx] - 5.0, barPct = Math.min(100, Math.max(4, (Math.abs(diff) / 2.5) * 100));
+        return `<tr data-cv-row="${idx}" class="cv-row ${idx === selectedWsRow ? 'active-row' : ''}">
+          <td style="text-align:left;font-family:inherit;">${c.code} · ${c.name}</td>
+          <td style="text-align:right;">${res.weights[idx].toFixed(5)}</td>
+          <td style="text-align:right;">${res.ws[idx].toFixed(5)}</td>
+          <td style="text-align:right;color:var(--primary);font-weight:800;">${res.cv[idx].toFixed(5)}</td>
+          <td style="text-align:left;"><div style="display:flex;align-items:center;gap:8px;"><div class="bar-track" style="width:72px;"><div class="bar-fill" style="width:${barPct}%;background:${Math.abs(diff)<=0.6?'var(--ok)':'var(--err)'};"></div></div><span style="color:var(--muted);">${diff>=0?'+':''}${diff.toFixed(3)}</span></div></td>
+        </tr>`;
+      }).join('');
+      document.querySelectorAll('[data-cv-row]').forEach(tr => tr.addEventListener('click', () => {
+        selectedWsRow = Number(tr.dataset.cvRow); renderWsDetail(activeMatrix, calcAhp(activeMatrix));
+      }));
+    }
+
     function updateCrUI(mat, customLabel) {
-      const res = calcAhp(mat), ok = res.cr <= 0.10, v = mat[0][2];
+      activeMatrix = mat.map(r => [...r]);
+      const res = calcAhp(activeMatrix), ok = res.cr <= 0.10, v = activeMatrix[0][2];
       document.getElementById('c1c3Val').textContent = v >= 1 ? `${v.toFixed(3)}×` : `1/${(1/v).toFixed(1)} (${v.toFixed(3)})`;
       document.getElementById('crBigVal').textContent = res.cr.toFixed(4);
       document.getElementById('crBigVal').style.color = ok ? 'var(--ok)' : 'var(--err)';
-      document.getElementById('crLambda').textContent = res.lmax.toFixed(4);
-      document.getElementById('crCi').textContent = res.ci.toFixed(4);
       const badge = document.getElementById('crStatusBadge');
       badge.textContent = ok ? 'KONSISTEN' : 'TIDAK KONSISTEN';
       badge.style.background = ok ? 'var(--ok)' : 'var(--err)';
@@ -464,7 +512,18 @@
       document.getElementById('crExplainText').innerHTML = ok
         ? `<strong style="color:var(--ok);">AMAN DIPAKAI!</strong> CR = <code class="mono">${res.cr.toFixed(4)}</code> (&le; 0.10). Logika perbandingan konsisten dan bobot sah dipakai di SAW.`
         : `<strong style="color:var(--err);">PLIN-PLAN TERDETEKSI!</strong> CR = <code class="mono">${res.cr.toFixed(4)}</code> (&gt; 0.10). Aplikasi otomatis <strong>menolak menyimpan</strong> bobot tidak konsisten ini.`;
+      const sumCv = res.cv.reduce((a, b) => a + b, 0);
+      document.getElementById('pipeLmaxFormula').textContent = `${sumCv.toFixed(4)} ÷ 5`;
+      document.getElementById('pipeLmaxVal').textContent = res.lmax.toFixed(4);
+      document.getElementById('pipeCiFormula').textContent = `(${res.lmax.toFixed(4)} - 5) ÷ 4`;
+      document.getElementById('pipeCiVal').textContent = res.ci.toFixed(4);
+      document.getElementById('pipeCrFormula').textContent = `${res.ci.toFixed(4)} ÷ 1.12`;
+      const pCr = document.getElementById('pipeCrVal');
+      pCr.textContent = `${res.cr.toFixed(4)} (${ok ? 'SAH' : 'TOLAK'})`;
+      pCr.style.color = ok ? 'var(--ok)' : 'var(--err)';
+      renderWsDetail(activeMatrix, res);
     }
+
     document.getElementById('saatySlider').addEventListener('input', updateSaatyDemo);
     document.getElementById('btnResetSaaty').addEventListener('click', () => { document.getElementById('saatySlider').value = -4; updateSaatyDemo(); });
     document.querySelectorAll('.step-btn').forEach(b => b.addEventListener('click', () => renderHeatmap(Number(b.dataset.step))));

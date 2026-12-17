@@ -1,14 +1,23 @@
 {
-      "entries": [
-        {
-          "path": "~/ai-skills",
-          "include_only": [
-            "ponytail",
-            "ui-ux-pro-max",
-            "impeccable",
-            "systematic-debugging",
-            "verification-before-completion"
-          ]
-        }
+  "entries": [
+    {
+      "path": "~/ai-skills",
+      "include_only": [
+        "ponytail",
+        "ui-ux-pro-max",
+        "impeccable",
+        "systematic-debugging",
+        "verification-before-completion",
+        "docx",
+        "pdf",
+        "antislop",
+        "antislop-ui",
+        "antislop-layoutmobile",
+        "antislop-human",
+        "antislop-copywriting",
+        "antislop-code",
+        "antislop-pixel"
       ]
     }
+  ]
+}

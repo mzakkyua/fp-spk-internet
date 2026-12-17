@@ -6,13 +6,19 @@ dan Subsistem Antarmuka Pengguna (Frontend Statis).
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
+import os
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -50,7 +56,47 @@ from backend.madm_engine import (
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_INDEX = ROOT_DIR / "frontend" / "index.html"
+FRONTEND_PORTAL = ROOT_DIR / "frontend" / "portal.html"
+FRONTEND_ADMIN_LOGIN = ROOT_DIR / "frontend" / "admin-login.html"
 FRONTEND_STATIC_DIR = ROOT_DIR / "frontend" / "static"
+
+ADMIN_EMAIL = os.environ.get("SPK_ADMIN_EMAIL", "admin@spk.local")
+ADMIN_PASSWORD = os.environ.get("SPK_ADMIN_PASSWORD", "admin123")
+ADMIN_SESSION_COOKIE = "spk_admin_session"
+ADMIN_SESSION_SECRET = os.environ.get(
+    "SPK_SESSION_SECRET", "spk-internet-rumah-local-session-secret-2026"
+).encode("utf-8")
+
+
+def _sign_session(email: str, exp: int) -> str:
+    payload = f"{email}|{exp}"
+    sig = hmac.new(ADMIN_SESSION_SECRET, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{payload}|{sig}"
+
+
+def _verify_session(token: Optional[str]) -> Optional[str]:
+    if not token:
+        return None
+    parts = token.split("|")
+    if len(parts) != 3:
+        return None
+    email, exp_str, sig = parts
+    try:
+        exp = int(exp_str)
+    except ValueError:
+        return None
+    if exp < int(time.time()):
+        return None
+    expected = hmac.new(
+        ADMIN_SESSION_SECRET, f"{email}|{exp}".encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return None
+    return email
+
+
+def _is_admin_authenticated(request: Request) -> bool:
+    return _verify_session(request.cookies.get(ADMIN_SESSION_COOKIE)) is not None
 
 
 # ==============================================================================
@@ -134,6 +180,128 @@ class GoalSeekingPayload(BaseModel):
     rival_kode: Optional[str] = None
 
 
+class RecommendPriorities(BaseModel):
+    harga: float = Field(default=3, ge=0, le=5)
+    area: float = Field(default=3, ge=0, le=5)
+    kecepatan: float = Field(default=3, ge=0, le=5)
+    tv: float = Field(default=1, ge=0, le=5)
+    registrasi: float = Field(default=2, ge=0, le=5)
+
+
+class RecommendPayload(BaseModel):
+    profile: str = Field(default="seimbang", pattern=r"^(seimbang|hemat|kencang|keluarga|custom)$")
+    priorities: Optional[RecommendPriorities] = None
+    max_budget: Optional[float] = Field(default=None, gt=0)
+    min_speed: Optional[float] = Field(default=None, gt=0)
+    provider: Optional[str] = Field(default=None, max_length=80)
+
+
+def _fmt_rp(val: float) -> str:
+    return f"Rp {int(round(val)):,}".replace(",", ".")
+
+
+def _build_human_explanation(item: Dict[str, Any]) -> Dict[str, Any]:
+    norm = item["normalized_values"]
+    weighted = item["weighted_values"]
+    c1 = float(item["c1_harga_bulanan"])
+    c2 = int(round(float(item["c2_area"])))
+    c3 = int(round(float(item["c3_kecepatan"])))
+    c4 = int(round(float(item["c4_tv_kabel"])))
+    c5 = float(item["c5_biaya_registrasi"])
+
+    candidates = {
+        "C1": {
+            "contrib": float(weighted["C1"]),
+            "norm": float(norm["C1"]),
+            "short": f"harga bulanan hemat ({_fmt_rp(c1)}/bulan)",
+            "detail": (
+                f"Tarif bulanan sangat terjangkau ({_fmt_rp(c1)}/bulan) dibanding mayoritas paket lain."
+                if float(norm["C1"]) >= 0.85
+                else f"Tarif bulanan sebesar {_fmt_rp(c1)}/bulan seimbang dengan spesifikasi yang didapat."
+            ),
+        },
+        "C2": {
+            "contrib": float(weighted["C2"]),
+            "norm": float(norm["C2"]),
+            "short": f"cakupan area luas (skor {c2}/100)",
+            "detail": (
+                f"Jangkauan wilayah termasuk sangat luas (skor cakupan {c2} dari 100)."
+                if float(norm["C2"]) >= 0.88
+                else f"Dukungan jangkauan area cukup baik (skor {c2} dari 100)."
+            ),
+        },
+        "C3": {
+            "contrib": float(weighted["C3"]),
+            "norm": float(norm["C3"]),
+            "short": f"kecepatan tinggi ({c3} Mbps)",
+            "detail": (
+                f"Kecepatan {c3} Mbps sangat lega untuk kerja jarak jauh, rapat video, dan banyak perangkat."
+                if float(norm["C3"]) >= 0.80
+                else f"Kecepatan {c3} Mbps memadai untuk kebutuhan browsing dan streaming harian."
+            ),
+        },
+        "C4": {
+            "contrib": float(weighted["C4"]),
+            "norm": float(norm["C4"]),
+            "short": f"dukungan TV kabel kuat (skor {c4}/100)",
+            "detail": (
+                f"Pilihan layanan TV kabel tergolong lengkap untuk hiburan keluarga (skor {c4} dari 100)."
+                if float(norm["C4"]) >= 0.85
+                else f"Tersedia opsi layanan TV kabel dengan skor {c4} dari 100."
+            ),
+        },
+        "C5": {
+            "contrib": float(weighted["C5"]),
+            "norm": float(norm["C5"]),
+            "short": f"biaya pasang ringan ({_fmt_rp(c5)})",
+            "detail": (
+                f"Biaya pemasangan awal sangat ringan ({_fmt_rp(c5)}), membantu menekan pengeluaran bulan pertama."
+                if float(norm["C5"]) >= 0.80
+                else f"Biaya pemasangan awal sebesar {_fmt_rp(c5)}."
+            ),
+        },
+    }
+
+    sorted_keys = sorted(candidates.keys(), key=lambda k: candidates[k]["contrib"], reverse=True)
+    strong = [k for k in sorted_keys if candidates[k]["norm"] >= 0.72]
+    if len(strong) < 2:
+        strong = sorted_keys[:2]
+
+    headline = (
+        f"Cocok untuk kebutuhan Anda berkat {candidates[strong[0]]['short']} "
+        f"serta {candidates[strong[1]]['short']}."
+    )
+    reasons = [candidates[k]["detail"] for k in strong[:3]]
+
+    if c1 >= 500000:
+        tradeoff = (
+            f"Pertimbangan: tarif bulanannya ({_fmt_rp(c1)}) berada di kelas menengah ke atas, "
+            "sepadan jika Anda memang butuh kecepatan tinggi."
+        )
+    elif c3 <= 30:
+        tradeoff = (
+            f"Pertimbangan: kecepatan {c3} Mbps paling pas untuk 1 sampai 3 perangkat "
+            "pemakaian ringan hingga sedang."
+        )
+    elif c5 >= 300000:
+        tradeoff = (
+            f"Pertimbangan: biaya pemasangan awal ({_fmt_rp(c5)}) relatif lebih tinggi "
+            "dibanding paket promo pasang murah."
+        )
+    elif c4 < 65:
+        tradeoff = (
+            f"Pertimbangan: fitur TV kabelnya terbatas (skor {c4}/100), "
+            "lebih cocok jika fokus utama Anda pada koneksi internet saja."
+        )
+    else:
+        tradeoff = (
+            f"Pertimbangan: pastikan ketersediaan jaringan fiber {item['provider']} "
+            "pada alamat rumah Anda sebelum mendaftar."
+        )
+
+    return {"headline": headline, "reasons": reasons, "tradeoff": tradeoff}
+
+
 def _build_min_warning(total: int) -> Optional[str]:
     if total < MIN_ALTERNATIVES_REQUIRED:
         return (
@@ -149,10 +317,193 @@ def _build_min_warning(total: int) -> Optional[str]:
 # ==============================================================================
 
 @app.get("/", include_in_schema=False)
-def serve_frontend():
+def serve_user_portal():
+    if not FRONTEND_PORTAL.exists():
+        raise HTTPException(status_code=404, detail="File frontend/portal.html tidak ditemukan.")
+    return FileResponse(str(FRONTEND_PORTAL), media_type="text/html")
+
+
+@app.get("/admin/login", include_in_schema=False)
+def serve_admin_login(request: Request):
+    if _is_admin_authenticated(request):
+        return RedirectResponse(url="/admin", status_code=302)
+    if not FRONTEND_ADMIN_LOGIN.exists():
+        raise HTTPException(status_code=404, detail="File frontend/admin-login.html tidak ditemukan.")
+    return FileResponse(str(FRONTEND_ADMIN_LOGIN), media_type="text/html")
+
+
+@app.post("/admin/login", include_in_schema=False)
+async def submit_admin_login(request: Request):
+    content_type = (request.headers.get("content-type") or "").lower()
+    raw_body = await request.body()
+    email = ""
+    password = ""
+    remember = False
+
+    if "application/json" in content_type:
+        data = json.loads(raw_body.decode("utf-8") or "{}")
+        email = str(data.get("email", "")).strip()
+        password = str(data.get("password", ""))
+        remember = bool(data.get("remember", False))
+    else:
+        parsed = parse_qs(raw_body.decode("utf-8"), keep_blank_values=True)
+        email = (parsed.get("email") or [""])[0].strip()
+        password = (parsed.get("password") or [""])[0]
+        remember = (parsed.get("remember") or [""])[0] in ("1", "true", "on")
+
+    valid_email = hmac.compare_digest(email.lower(), ADMIN_EMAIL.lower())
+    valid_pass = hmac.compare_digest(password, ADMIN_PASSWORD)
+    wants_json = "application/json" in (request.headers.get("accept") or "").lower()
+
+    if not (valid_email and valid_pass):
+        if wants_json:
+            return JSONResponse(
+                status_code=401,
+                content={"message": "Email atau kata sandi admin tidak sesuai."},
+            )
+        return RedirectResponse(url="/admin/login?error=1", status_code=303)
+
+    ttl = 60 * 60 * 24 * 7 if remember else 60 * 60 * 12
+    token = _sign_session(ADMIN_EMAIL, int(time.time()) + ttl)
+    resp: Any = (
+        JSONResponse({"status": "ok", "redirect": "/admin"})
+        if wants_json
+        else RedirectResponse(url="/admin", status_code=303)
+    )
+    resp.set_cookie(
+        key=ADMIN_SESSION_COOKIE,
+        value=token,
+        max_age=ttl,
+        httponly=True,
+        samesite="lax",
+        path="/",
+    )
+    return resp
+
+
+@app.post("/admin/logout", include_in_schema=False)
+def submit_admin_logout():
+    resp = RedirectResponse(url="/", status_code=303)
+    resp.delete_cookie(key=ADMIN_SESSION_COOKIE, path="/")
+    return resp
+
+
+@app.get("/admin", include_in_schema=False)
+def serve_admin_dashboard(request: Request):
+    if not _is_admin_authenticated(request):
+        return RedirectResponse(url="/admin/login", status_code=302)
     if not FRONTEND_INDEX.exists():
         raise HTTPException(status_code=404, detail="File frontend/index.html tidak ditemukan.")
     return FileResponse(str(FRONTEND_INDEX), media_type="text/html")
+
+
+@app.get("/api/auth/me")
+def api_auth_me(request: Request) -> Dict[str, Any]:
+    email = _verify_session(request.cookies.get(ADMIN_SESSION_COOKIE))
+    return {"authenticated": email is not None, "email": email}
+
+
+@app.post("/api/recommend")
+def api_recommend(payload: RecommendPayload) -> Dict[str, Any]:
+    alternatives = list_alternatives()
+    if not alternatives:
+        raise HTTPException(status_code=400, detail="Data alternatif kosong.")
+
+    cfg = get_ahp_config()
+    ahp_res = calculate_ahp(cfg["pairwise_matrix"])
+
+    profile_map = {
+        "seimbang": {
+            "label": "Seimbang (Standar Rumah Tangga)",
+            "summary": "Menyeimbangkan harga bulanan, luas jangkauan jaringan, dan kecepatan internet sesuai acuan standar.",
+            "weights": ahp_res["weights"],
+        },
+        "hemat": {
+            "label": "Hemat Biaya & Anak Kos",
+            "summary": "Mengutamakan tarif bulanan paling terjangkau dan biaya pemasangan awal yang ringan.",
+            "weights": [0.52, 0.15, 0.12, 0.03, 0.18],
+        },
+        "kencang": {
+            "label": "Kerja Remote, Rapat Video & Gaming",
+            "summary": "Mengutamakan kecepatan internet tinggi dengan jangkauan area yang andal.",
+            "weights": [0.18, 0.22, 0.48, 0.05, 0.07],
+        },
+        "keluarga": {
+            "label": "Hiburan Keluarga & TV Kabel",
+            "summary": "Mengutamakan kelengkapan layanan TV kabel dan cakupan wilayah luas untuk kebutuhan rumah tangga.",
+            "weights": [0.20, 0.25, 0.20, 0.30, 0.05],
+        },
+    }
+
+    if payload.profile == "custom":
+        p = payload.priorities or RecommendPriorities()
+        raw = [float(p.harga), float(p.area), float(p.kecepatan), float(p.tv), float(p.registrasi)]
+        total_w = sum(raw)
+        if total_w <= 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Pilih minimal satu prioritas kebutuhan dengan tingkat di atas 0.",
+            )
+        weights = [v / total_w for v in raw]
+        profile_label = "Preferensi Kustom Anda"
+        profile_summary = "Peringkat disusun langsung sesuai tingkat kepentingan yang Anda atur sendiri."
+    else:
+        selected = profile_map[payload.profile]
+        weights = selected["weights"]
+        profile_label = selected["label"]
+        profile_summary = selected["summary"]
+
+    t0 = time.perf_counter()
+    saw_res = calculate_saw(alternatives, weights)
+    engine_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    prov_filter = (
+        payload.provider.strip()
+        if payload.provider and payload.provider.strip().lower() != "all"
+        else None
+    )
+
+    filtered = []
+    for item in saw_res["rankings"]:
+        if payload.max_budget is not None and float(item["c1_harga_bulanan"]) > payload.max_budget:
+            continue
+        if payload.min_speed is not None and float(item["c3_kecepatan"]) < payload.min_speed:
+            continue
+        if prov_filter is not None and str(item["provider"]).lower() != prov_filter.lower():
+            continue
+        filtered.append(item)
+
+    recommendations = []
+    for idx, item in enumerate(filtered, start=1):
+        explain = _build_human_explanation(item)
+        recommendations.append(
+            {
+                "position": idx,
+                "kode": item["kode"],
+                "nama_alternatif": item["nama_alternatif"],
+                "provider": item["provider"],
+                "harga_bulanan": float(item["c1_harga_bulanan"]),
+                "area_skor": float(item["c2_area"]),
+                "kecepatan_mbps": float(item["c3_kecepatan"]),
+                "tv_skor": float(item["c4_tv_kabel"]),
+                "biaya_registrasi": float(item["c5_biaya_registrasi"]),
+                "match_percent": int(round(float(item["preference_score"]) * 100)),
+                "headline_reason": explain["headline"],
+                "reasons": explain["reasons"],
+                "tradeoff_note": explain["tradeoff"],
+            }
+        )
+
+    return {
+        "profile": payload.profile,
+        "profile_label": profile_label,
+        "profile_summary": profile_summary,
+        "total_evaluated": len(alternatives),
+        "total_matched": len(recommendations),
+        "providers": list_providers(),
+        "recommendations": recommendations,
+        "engine_ms": engine_ms,
+    }
 
 
 @app.get("/api/health")
