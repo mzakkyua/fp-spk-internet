@@ -24,9 +24,10 @@ from backend.madm_engine import (
     validate_alternatives,
 )
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_DB_PATH = ROOT_DIR / "data" / "spk_isp.db"
-DEFAULT_CSV_PATH = ROOT_DIR / "data" / "isp_alternatives.csv"
+APP_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = APP_DIR.parent
+DEFAULT_DB_PATH = REPO_ROOT / "data" / "spk_isp.db"
+DEFAULT_CSV_PATH = REPO_ROOT / "data" / "isp_alternatives.csv"
 
 CSV_COLUMNS = [
     "kode",

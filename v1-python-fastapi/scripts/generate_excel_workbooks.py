@@ -38,7 +38,8 @@ from backend.madm_engine import (  # noqa: E402
     calculate_ahp,
 )
 
-EXCEL_DIR = ROOT_DIR / "excel"
+REPO_ROOT = ROOT_DIR.parent
+EXCEL_DIR = REPO_ROOT / "excel"
 AHP_XLSX_PATH = EXCEL_DIR / "01_Perhitungan_AHP_Saaty.xlsx"
 SAW_XLSX_PATH = EXCEL_DIR / "02_Perhitungan_SAW_dan_Uji.xlsx"
 

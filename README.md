@@ -43,11 +43,11 @@ Lima kriteria penilaian beserta matriks perbandingan berpasangan AHP default men
 
 ## Cara Menjalankan & Menggunakan Website
 
-### 1. Instalasi (Cukup Sekali di Laptop Masing-Masing)
+### 1. Instalasi Versi Utama (`v1-python-fastapi/`, Cukup Sekali di Laptop Masing-Masing)
 
 ```bash
 git clone https://github.com/mzakkyua/fp-spk-internet.git
-cd fp-spk-internet
+cd fp-spk-internet/v1-python-fastapi
 ```
 
 * **Linux / macOS:**
@@ -66,16 +66,19 @@ cd fp-spk-internet
 ### 2. Menyalakan Aplikasi Web (Dual-Portal: User Umum & Panel Admin)
 
 ```bash
+cd fp-spk-internet/v1-python-fastapi
 uvicorn backend.main:app --reload --port 8000
 ```
 Buka browser ke *(tekan `Ctrl + C` di terminal untuk berhenti)*:
-- **Portal Pengguna Umum (`/`):** `http://localhost:8000/` (antarmuka ramah konsumen dengan pilihan gaya pakai, filter budget/kecepatan, alasan rekomendasi bahasa Indonesia, dan perbandingan interaktif 2 sampai 3 paket).
+- **Portal Pengguna Umum (`/`):** `http://localhost:8000/` (antarmuka ramah konsumen dengan pilihan gaya pakai, filter budget/kecepatan, alasan rekomendasi bahasa Indonesia, tray bandingkan, dan modal perbandingan 2 sampai 3 paket).
 - **Login Panel Admin / Analis (`/admin/login`):** `http://localhost:8000/admin/login`
   - **Email:** `admin@spk.local`
   - **Sandi:** `admin123`
 - **Panel Admin / Analis (`/admin`):** `http://localhost:8000/admin` (memuat 5 modul analitis lengkap + tombol `Portal User` dan `Keluar`).
 
-### 3. Panduan Singkat 5 Menu Website
+*(Ingin mencoba versi alternatif **Laravel 13 + Rust + MySQL**? Lihat panduan lengkapnya di [`v2-laravel-rust/README.md`](v2-laravel-rust/README.md).)*
+
+### 3. Panduan Singkat 5 Menu Panel Admin
 1. **Dashboard & Ranking:** Podium Top 3, grafik Top 10, Radar Chart perbandingan 2 paket, dan tabel ranking 50 paket.
 2. **Data Alternatif:** Lihat, tambah, edit, hapus, Import/Export CSV, dan Reset 50 data default (peringatan otomatis jika `< 45` data).
 3. **Kriteria & Bobot AHP:** Edit matriks perbandingan 5×5, uji konsistensi CR, tombol **`Demo Matriks Tidak Konsisten`** (menunjukkan penolakan `CR > 0,10`), dan **`Reset Default Jurnal (2021)`**.
@@ -89,9 +92,11 @@ Buka browser ke *(tekan `Ctrl + C` di terminal untuk berhenti)*:
 ### 4. Menjalankan Verifikasi & Audit QA Otomatis
 
 ```bash
-python scripts/verify_calculations.py   # Cek akurasi manual vs engine (4 desimal)
-python scripts/test_scenarios.py        # Uji 4 skenario end-to-end pada server live
-python scripts/run_qa_audit.py          # Audit penuh 20/20 PASS -> data/qa_report.md
+cd fp-spk-internet/v1-python-fastapi
+python scripts/verify_calculations.py      # Cek akurasi manual vs engine (4 desimal)
+python scripts/test_scenarios.py           # Uji 4 skenario end-to-end pada server live
+python scripts/run_qa_audit.py             # Audit penuh 20/20 PASS -> ../data/qa_report.md
+python scripts/generate_excel_workbooks.py # Bangun ulang 2 workbook Excel di ../excel/
 ```
 
 ---
@@ -100,30 +105,25 @@ python scripts/run_qa_audit.py          # Audit penuh 20/20 PASS -> data/qa_repo
 
 ```text
 fp-spk-internet/
-├── README.md                  # Panduan utama & cara menjalankan aplikasi
-├── PANDUAN_KELOMPOK.md        # Pembagian peran 3 orang (fokus SPK) & alur demo 6 menit
-├── CATATAN_BELAJAR.md         # Rangkuman materi mudah dipahami + bocoran Q&A dosen
-├── PROJECT_CONTEXT.md         # Ringkasan konteks teknis & status terakhir proyek
-├── GEMINI.md                  # Aturan akademik & protokol QA proyek
-├── requirements.txt           # Daftar dependensi Python minimal
-├── docs/
-│   └── belajar_visual_ahp.html # Papan belajar visual AHP & Skala Saaty (buka langsung di browser)
-├── references/                # Spesifikasi tugas, slide kuliah & 3 PDF jurnal asli
-├── data/
-│   ├── isp_alternatives.csv   # Dataset 50 alternatif paket ISP (10 provider)
-│   ├── spk_isp.db             # Database SQLite (auto-seed dari CSV)
-│   ├── audit_hasil_manual.md  # Tabel perhitungan manual lengkap AHP & SAW (50 data)
-│   ├── bahan_laporan_eas.md   # Draf laporan akhir Bab 1-4 & Daftar Pustaka APA 7th
-│   └── qa_report.md           # Laporan hasil audit Quality Assurance (20/20 PASS)
-├── backend/
-│   ├── main.py                # Server FastAPI & REST API endpoints
-│   ├── database.py            # Subsistem Manajemen Data (SQLite & CSV)
-│   └── madm_engine.py         # Subsistem Manajemen Model (AHP, SAW, Decision Analysis)
-├── frontend/
-│   ├── index.html             # Antarmuka web Executive/SaaS (5 modul + Mode Presentasi)
-│   └── static/                # Aset 100% lokal: app.css, app.js, vendor/chart.umd.min.js
-└── scripts/
-    ├── verify_calculations.py # Verifikasi 4 desimal & generator audit manual
-    ├── test_scenarios.py      # Pengujian 4 skenario end-to-end live Uvicorn
-    └── run_qa_audit.py        # Audit QA otomatis penuh (20/20 PASS)
+├── v1-python-fastapi/            # Aplikasi Web Utama (Python + FastAPI + SQLite)
+│   ├── backend/                  # main.py, database.py, madm_engine.py
+│   ├── frontend/                 # portal.html, admin-login.html, index.html & static/
+│   ├── scripts/                  # verify_calculations.py, test_scenarios.py, run_qa_audit.py, generate_excel_workbooks.py
+│   ├── requirements.txt          # Dependensi Python
+│   └── README.md                 # Panduan khusus versi Python/FastAPI
+├── v2-laravel-rust/              # Aplikasi Web Alternatif (Laravel 13 + Rust f64 + MySQL 8)
+│   ├── laravel-app/              # Dual-Portal Blade + Tailwind v4 + Vite + Eloquent
+│   ├── rust-engine/              # Engine native Rust f64 (AHP + SAW + Decision Analysis)
+│   ├── DESIGN.md                 # Sistem desain Editorial Riset
+│   └── README.md                 # Panduan khusus versi Laravel + Rust
+├── data/                         # Dataset & audit bersama (isp_alternatives.csv, spk_isp.db, audit_hasil_manual.md, bahan_laporan_eas.md, qa_report.md)
+├── excel/                        # 2 Workbook Excel berumus hidup (01_Perhitungan_AHP_Saaty.xlsx & 02_Perhitungan_SAW_dan_Uji.xlsx)
+├── laporan/                      # Laporan akhir Word siap kumpul (laporan_kelompok_kita.docx)
+├── docs/                         # Panduan visual interaktif AHP (belajar_visual_ahp.html)
+├── references/                   # Spesifikasi tugas resmi, slide kuliah & 3 PDF jurnal asli
+├── README.md                     # Peta utama proyek & cara menjalankan
+├── PANDUAN_KELOMPOK.md           # Pembagian peran 3 orang & alur demo 6 menit
+├── CATATAN_BELAJAR.md            # Rangkuman materi mudah dipahami + bocoran Q&A dosen
+├── PROJECT_CONTEXT.md            # Ringkasan konteks teknis proyek
+└── GEMINI.md                     # Aturan akademik & protokol QA proyek
 ```

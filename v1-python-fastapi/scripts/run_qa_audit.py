@@ -58,9 +58,10 @@ from backend.madm_engine import (  # noqa: E402
 from backend.main import app  # noqa: E402
 
 
-AUDIT_MANUAL_PATH = ROOT_DIR / "data" / "audit_hasil_manual.md"
-BAHAN_EAS_PATH = ROOT_DIR / "data" / "bahan_laporan_eas.md"
-QA_REPORT_PATH = ROOT_DIR / "data" / "qa_report.md"
+REPO_ROOT = ROOT_DIR.parent
+AUDIT_MANUAL_PATH = REPO_ROOT / "data" / "audit_hasil_manual.md"
+BAHAN_EAS_PATH = REPO_ROOT / "data" / "bahan_laporan_eas.md"
+QA_REPORT_PATH = REPO_ROOT / "data" / "qa_report.md"
 FRONTEND_PATH = ROOT_DIR / "frontend" / "index.html"
 FRONTEND_PORTAL_PATH = ROOT_DIR / "frontend" / "portal.html"
 FRONTEND_LOGIN_PATH = ROOT_DIR / "frontend" / "admin-login.html"
@@ -69,9 +70,9 @@ FRONTEND_JS_PATH = ROOT_DIR / "frontend" / "static" / "app.js"
 FRONTEND_PORTAL_CSS_PATH = ROOT_DIR / "frontend" / "static" / "portal.css"
 FRONTEND_PORTAL_JS_PATH = ROOT_DIR / "frontend" / "static" / "portal.js"
 FRONTEND_CHART_PATH = ROOT_DIR / "frontend" / "static" / "vendor" / "chart.umd.min.js"
-CATATAN_BELAJAR_PATH = ROOT_DIR / "CATATAN_BELAJAR.md"
-GEMINI_MD_PATH = ROOT_DIR / "GEMINI.md"
-README_MD_PATH = ROOT_DIR / "README.md"
+CATATAN_BELAJAR_PATH = REPO_ROOT / "CATATAN_BELAJAR.md"
+GEMINI_MD_PATH = REPO_ROOT / "GEMINI.md"
+README_MD_PATH = REPO_ROOT / "README.md"
 
 EXPECTED_JOURNAL_WEIGHTS = [0.33435, 0.29655, 0.21628, 0.07202, 0.08080]
 OLD_CRITERIA_TOKENS = ("c1_biaya", "c2_download", "c3_upload", "c4_stabilitas", "c5_layanan")
@@ -169,7 +170,7 @@ def run_audit() -> int:
         required_files = [
             GEMINI_MD_PATH,
             README_MD_PATH,
-            ROOT_DIR / "references" / "Final Project SPK 2026.pdf",
+            REPO_ROOT / "references" / "Final Project SPK 2026.pdf",
             DEFAULT_CSV_PATH,
             DEFAULT_DB_PATH,
             ROOT_DIR / "backend" / "madm_engine.py",
@@ -188,7 +189,7 @@ def run_audit() -> int:
             ROOT_DIR / "scripts" / "verify_calculations.py",
             ROOT_DIR / "scripts" / "test_scenarios.py",
         ]
-        missing = [str(p.relative_to(ROOT_DIR)) for p in required_files if not p.exists()]
+        missing = [str(p.relative_to(REPO_ROOT)) for p in required_files if not p.exists()]
         assert not missing, f"File wajib tidak ditemukan: {missing}"
         return f"Seluruh {len(required_files)} file inti & referensi proyek tersedia (Topik 12)."
 

@@ -1,6 +1,6 @@
 # Quality Assurance (QA) Audit Report — SPK Pemilihan Provider Internet Rumah
 
-**Waktu Eksekusi Audit:** `2026-12-17 10:25:33`  
+**Waktu Eksekusi Audit:** `2026-12-17 10:44:34`  
 **Runner Otomatis:** `scripts/run_qa_audit.py` (FastAPI `TestClient` + Verifier Independen)  
 **Proyek:** Topik 12 — Sistem Pemilihan Provider Internet Rumah (AHP + SAW)  
 **Acuan:** `references/Final Project SPK 2026.pdf`, Slide Materi Perkuliahan, `GEMINI.md`, dan Siregar & Wulandari (2021)  

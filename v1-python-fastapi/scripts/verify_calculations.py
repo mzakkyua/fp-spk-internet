@@ -45,8 +45,9 @@ from backend.madm_engine import (  # noqa: E402
 )
 
 
-CSV_PATH = ROOT_DIR / "data" / "isp_alternatives.csv"
-AUDIT_MD_PATH = ROOT_DIR / "data" / "audit_hasil_manual.md"
+REPO_ROOT = ROOT_DIR.parent
+CSV_PATH = REPO_ROOT / "data" / "isp_alternatives.csv"
+AUDIT_MD_PATH = REPO_ROOT / "data" / "audit_hasil_manual.md"
 
 # Matriks Tabel 2 Siregar & Wulandari (2021) versi pembulatan jurnal untuk uji konsistensi resiprokal
 JOURNAL_ROUNDED_MATRIX: List[List[float]] = [
